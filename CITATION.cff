@@ -3,7 +3,9 @@ message: "Bu skill-dən istifadə edirsinizsə, müəllifə istinad edin. If you
 title: "qa-analiz: professional QA analysis skill for Claude"
 type: software
 authors:
-  - name: "AzadSkairipa"
+  - family-names: "Musayev"
+    given-names: "Azad"
+    alias: "AzadSkairipa"
     website: "https://github.com/AzadSkairipa"
 repository-code: "https://github.com/AzadSkairipa/QA-analiz"
 url: "https://github.com/AzadSkairipa/QA-analiz"

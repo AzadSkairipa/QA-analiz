@@ -1,6 +1,6 @@
 # qa-analiz
 
-**Müəllif / Author:** [AzadSkairipa](https://github.com/AzadSkairipa)
+**Müəllif / Author:** [Azad Musayev](https://github.com/AzadSkairipa)
 
 **[AZ](#azərbaycanca) · [EN](#english)**
 
@@ -59,12 +59,12 @@ Skill canlı mühitdə dəyişiklikdən, göndərişdən və silmədən əvvəl 
 
 ### Müəlliflik və lisenziya
 
-Skill-in müəllifi [AzadSkairipa](https://github.com/AzadSkairipa)-dır. [MIT](LICENSE) lisenziyası ilə sərbəst istifadə edə, dəyişə və paylaşa bilərsiniz.
+Skill-in müəllifi [Azad Musayevdir](https://github.com/AzadSkairipa). [MIT](LICENSE) lisenziyası ilə sərbəst istifadə edə, dəyişə və paylaşa bilərsiniz.
 
 - **Məcburi:** skill-in surətini və ya dəyişdirilmiş versiyasını yayanda müəllif və lisenziya qeydini (`LICENSE`) saxlayın. Onu silib skill-i öz adınıza çıxarmaq lisenziyanın pozulmasıdır.
 - **Xahiş:** təqdimat, məqalə və ya layihədə istifadə edəndə mənbəni göstərin:
 
-> qa-analiz, müəllif: AzadSkairipa, https://github.com/AzadSkairipa/QA-analiz
+> qa-analiz, müəllif: Azad Musayev, https://github.com/AzadSkairipa/QA-analiz
 
 ## English
 
@@ -84,6 +84,6 @@ A professional QA analysis skill for Claude. It works on any website, app or API
 
 The skill asks before it changes, sends or deletes anything on a live system. Use it only on systems you are allowed to test.
 
-**Author and license:** created by [AzadSkairipa](https://github.com/AzadSkairipa), released under [MIT](LICENSE). You may use, change and share it. Copies and modified versions must keep the copyright and license notice. Please also credit the source when you mention or build on it:
+**Author and license:** created by [Azad Musayev](https://github.com/AzadSkairipa), released under [MIT](LICENSE). You may use, change and share it. Copies and modified versions must keep the copyright and license notice. Please also credit the source when you mention or build on it:
 
-> qa-analiz by AzadSkairipa, https://github.com/AzadSkairipa/QA-analiz
+> qa-analiz by Azad Musayev, https://github.com/AzadSkairipa/QA-analiz
