@@ -1,0 +1,34 @@
+# API və inteqrasiya
+
+Açarı istifadəçi özü mühit dəyişəninə yazır. Çatda istəmə, çap etmə. Səhv sorğular serverdə xəta yarada bilər: canlı mühitdə icazə al, hər halı bir-iki dəfə göndər.
+
+## Hər endpoint üçün
+
+| Yoxlama | Gözlənilən |
+|---|---|
+| Düzgün sorğu | 2xx, sənəddəki struktur və tiplər |
+| Məcburi sahə yoxdur, səhv tip, boş, çox uzun | 4xx, hansı sahə olduğu yazılır. 500 yox |
+| Mövcud olmayan ID | 404 |
+| Açarsız, səhv, ləğv edilmiş, vaxtı bitmiş açar | 401 |
+| İcazəsi az olan rol | 403 və ya 404, datasız |
+| Öz ikinci test hesabının ID-si | Başqa hesabın datası görünmür |
+| Eyni sorğu iki dəfə | Dublikat yaranmır və ya qayda yazılıb |
+| Səhifələmə | Təkrar və itən qeyd yoxdur, son səhifə, limit həddi |
+| Filtr və sıralama | Naməlum parametr səssiz udulmur |
+| Tarix | ISO 8601 və saat qurşağı, mövcud olmayan tarix və tərs aralıq rədd olunur |
+| Limit | 429 və nə vaxt təkrar etmək lazım olduğu |
+| Boş nəticə | 200 və boş siyahı |
+
+**Uyğunluq:** API-dəki say və mətn ekranla eynidir. Sənəddəki nümunə həqiqətən işləyir. Xəta strukturu hər yerdə eynidir, daxili məlumat (stack trace, SQL) görünmür. Açar URL-də ötürülmür.
+
+## Webhook və xarici servis
+
+- Xarici servis gec cavab verir, səhv cavab verir, işləmir: istifadəçi nə görür, əməliyyat nə vəziyyətdə qalır?
+- Eyni hadisə iki dəfə və ya tərs ardıcıllıqla gəlir.
+- İmza yoxlanır, uğursuz çatdırılma təkrarlanır və görünür.
+- İki sistemdə qeydlərin sayı və statusu tutuşdurulur.
+
+## Hesabat bölmələri
+
+| Endpoint | Hal | Göndərilən | Gözlənilən | Faktiki | Nəticə |
+|---|---|---|---|---|---|

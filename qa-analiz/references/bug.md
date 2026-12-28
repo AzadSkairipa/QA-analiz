@@ -6,7 +6,8 @@
 2. **Təkrarla:** mümkündürsə, ən qısa addımlara qədər sadələşdir və tezliyi yaz (məsələn 3/3). Təkrarlaya bilmədinsə və ya cəhd etmədinsə, bunu açıq yaz.
 3. **Daralt:** işləyən və işləməyən hal arasında fərqi tap: məlumat, rol, brauzer, versiya, vaxt.
 4. **Səbəbi izlə:** simptomdan geriyə get. Xətanın göründüyü yer çox vaxt yarandığı yer deyil. Səbəb bütün faktları izah etmirsə, hələ tapılmayıb.
-5. **Təsir sahəsinə bax:** eyni kod və ya məntiq başqa harada işlənir.
+5. **Təsir sahəsinə bax:** eyni kod və ya məntiq başqa harada işlənir, neçə istifadəçi və hansı data təsirlənib.
+6. **Qərarlara bax:** nəzərdə tutulubsa, bug deyil. Amma istifadəçi səbəbini görmürsə, UX boşluğudur.
 
 Səbəbə inam dərəcəsi ver: **Təsdiqlənib** (kod və ya təkrarlama ilə sübut olunub), **Ehtimal** (faktlara uyğundur, sübut natamamdır), **Naməlum**. Bir neçə fərziyyə varsa, hər birini ayıran yoxlamanı yaz.
 
@@ -23,6 +24,8 @@ Hər bug üçün:
 - **Sübut:** loq sətri, skrinşot, sorğu
 - **Səbəb** və inam dərəcəsi
 - **Təsir sahəsi**
+- **Keçid yolu:** düzələnə qədər istifadəçi nə edə bilər
 - **Düzəliş tövsiyəsi** və düzəlişdən sonra yoxlanılacaq retest və regression halları
+- **Qəbul meyarı:** nə görünəndə düzəlmiş sayılır
 
 Çatışmayan sahəni uydurma, "Məlumat yoxdur" yaz və açıq suallara əlavə et.

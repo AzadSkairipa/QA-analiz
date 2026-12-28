@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dashboard-reqemleri
+expected_outcome: |
+  Uyğun gəlməyən göstəricilər, 10 000 limiti və cəmi 100 faiz etməyən paylar tapılır, səbəb sübutsuz fakt kimi verilmir.
+context:
+  scaffold_script: place-files.sh

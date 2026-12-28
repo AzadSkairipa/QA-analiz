@@ -1,54 +1,63 @@
 # Detallı yoxlama
 
-Əsas axının işləməsi keyfiyyət demək deyil. Real istifadəçi səhv yazır, fikrini dəyişir, geri qayıdır və yarımçıq çıxır. Boşluqların çoxu ekranda görünən xətada yox, **olmayan imkanda** gizlənir, ona görə yalnız mövcud düymələri yoxlamaq onları tapmır.
+Komanda "bizdə işləyir" deyir, müştəri isə şikayət edir. Səbəb odur ki, test edən öz hesabı, öz ünvanı və təzə data ilə yoxlayır. Müştəri başqasına göndərir, aylar sonra qayıdır, səhv yazır və fikrini dəyişir.
 
-**Nümunə:** istifadəçi qeydiyyatda telefon nömrəsini səhv yazır və OTP ekranına keçir. Kod başqa nömrəyə gedir, nömrəni dəyişmək imkanı isə yoxdur. Hər düymə "işləyir", amma istifadəçi ilişib qalır. Bunu yalnız "burada səhv etsəm, necə düzəldərəm?" sualı üzə çıxarır.
+## 1. On iki ox
 
-## Metod
+Funksiyanı əsas halda bir dəfə yoxla, sonra hər oxda **bir şeyi dəyiş** və təkrarla.
 
-1. **Xəritə çıxar.** Axının bütün ekranlarını, hər ekranda sahələri, düymələri, linkləri və keçidləri siyahıla. Xəritə olmadan nəyin yoxlanılmadığı bilinmir.
-2. **Hər addıma və sahəyə aşağıdakı sualları ver.** Uyğun olmayanı keç.
-3. **Hər cavabı yaz:** OK, Tapıntı, Yoxlanılmayıb (səbəbi ilə) və ya Aid deyil.
+| № | Ox | Sual | Nümunə |
+|---|---|---|---|
+| 1 | Özüm / başqası | Öz ünvanımla, hesabımla işləyir. Başqası ilə? | Məktub özümə gəlir, xarici ünvana getmir |
+| 2 | İndi / sonra | Yaradanda olur. Aylar sonra, köhnə qeydlə? | Qeydiyyatdan sonra nömrə dəyişmir |
+| 3 | Sıfır / bir / çox | 0, 1, 2, limit, limit + 1 | İkinci element əlavə olunmur |
+| 4 | Yarat / dəyiş / sil / bərpa et | Əməliyyatın əksi var? | Bloklamaq olur, açmaq olmur |
+| 5 | Rol | Sahib edir. Dəvətli, məhdud, çıxarılmış istifadəçi? | Düymə gizlidir, link açıqdır |
+| 6 | Tarif və vəziyyət | Paketdə yoxdursa, sınaq bitibsə, hesab dayanıbsa? | Boş səhifə, səbəb yoxdur |
+| 7 | Daxil / xaric | Sistemdə "oldu". Qarşı tərəfdə də oldu? | "Göndərildi", amma spamdadır |
+| 8 | Təkrar | İki klik, yeniləmə, iki tab, iki cihaz | İki sifariş yaranır |
+| 9 | Kəsilmə | Yarıda çıxsam, şəbəkə kəsilsə, sessiya bitsə? | Doldurulan forma itir |
+| 10 | Yayılma | Burada dəyişdi. Digər yerlərdə? | Ad profildə yenidir, qaimədə köhnə |
+| 11 | Dil və format | ə, ı, İ, kiril, ərəb, emoji, uzun mətn, ölkə kodu | Axtarış "ş" hərfini tapmır |
+| 12 | Geri bildiriş | Alınmayanda səbəb və növbəti addım görünür? | Düymə passivdir, niyəsi yazılmır |
 
-### Hər addım üçün
+Vaxt azdırsa, 1, 2, 5, 7 və 10-cu oxları yoxla: şikayətlər ən çox bunlardan gəlir.
 
-| Sual | Nə axtarılır |
-|---|---|
-| Səhv etsəm, düzəldə bilərəm? | Əvvəlki addımın məlumatını dəyişmək imkanı |
-| Geri qayıtsam nə olur? | Brauzerin və tətbiqin geri düyməsi, məlumatın qalması |
-| Yarımçıq çıxsam? | Yenidən girəndə davam, nömrə və ya email-in "tutulmuş" qalması |
-| Yeniləsəm və ya iki dəfə bassam? | Təkrar qeyd, təkrar kod, itən məlumat |
-| Gözləsəm? | Kodun və sessiyanın vaxtının bitməsi, sonra aydın çıxış yolu |
-| Uğursuz olsa? | Xəta mesajı səbəbi və növbəti addımı deyir |
-| Ləğv edə bilərəm? | Hər ekrandan çıxış, dalan ekran yoxdur |
+## 2. Ardıcıllıq
 
-### Hər sahə üçün
+1. **Xəritə çıxar:** ekranlar, sahələr, düymələr, menyular, rollar. Xəritə olmadan nəyin yoxlanmadığı bilinmir.
+2. **Obyektləri yaz:** hesab, sifariş, sənəd, mesaj, fayl, abunəlik və s.
+3. **Obyekt–əməliyyat cədvəlini doldur:** yarat, bax, tap, dəyiş, göndər, dayandır, sil, bərpa et, ixrac et. Xanalar: işləyir / işləmir / yoxdur / yoxlanmayıb.
+4. **"Yoxdur" xanasında soruş:** real istifadəçiyə lazım olarmı? Lazımdırsa, boşluqdur.
+5. **İşləyən xanaları oxlardan keçir.**
+6. **Zənciri sona qədər izlə:** əməliyyat → mesaj → yeniləmə → çıxıb girmək → digər modullar → qarşı tərəf.
+7. **Qonşuya bax:** nömrə dəyişmirsə, e-poçt, ad və ünvan necədir?
 
-- Boş, yalnız boşluq, min-1, min, max, max+1, kopyala-yapışdır, avtomatik doldurma
-- Format variantları: telefon üçün `+994501234567`, `0501234567`, `50 123 45 67`
-- Artıq mövcud olan dəyər, başqa istifadəçinin dəyəri
-- Yadda saxlandıqdan **sonra** görmək, dəyişmək, silmək. Dəyişiklik təsdiq tələb edirsə, köhnə dəyər nə vaxta qədər qüvvədədir?
-- Dəyişiklik digər yerlərdə də yenilənir: profil, bildirişlər, giriş, admin paneli
+## 3. Üç istifadəçi
 
-### Hər obyekt üçün (hesab, sifariş, müraciət)
+Hər modulda ən azı üç adamı oyna: bu gün gələn yeni istifadəçi; yarım ildir işlədən və məlumatı dəyişən istifadəçi; dəvətlə gələn, az icazəsi olan istifadəçi.
 
-Tam həyat dövrü: yarat, bax, dəyiş, ləğv et, sil, bərpa et. Hər əməliyyatı hər rol üçün yoxla. Çatışmayan əməliyyat ya qərardır, ya boşluq, ona görə soruş.
+## 4. Sərbəst axtarış
 
-### Bütün axın üçün
+Məqsəd cümləsi yaz: "`<sahə>` hissəsini `<rol, data>` ilə araşdırıram ki, `<nəyi>` öyrənim." 60–90 dəqiqədən uzun etmə.
 
-Mobil ekran, fərqli brauzer, zəif şəbəkə, klaviatura ilə istifadə, dil dəyişdirilməsi, ikinci cihazda eyni hesab.
+- **Bir qeydi izlə:** yaranandan silinənə qədər göründüyü bütün ekranlarda.
+- **Pis məhəllə:** əvvəl çox xəta çıxan və yeni dəyişən hissə.
+- **Kəsilmələr:** hər addımda geri, yenilə, bağla.
+- **Şübhəli yer:** qəribə görünən şeydə bir-bir dəyiş ki, nə vaxt baş verdiyini dəqiq bil.
+- **Vədlər:** ekrandakı, qiymət səhifəsindəki və kömək bölməsindəki hər cümləni yoxla.
 
-## Çatışmayan imkan bug-dır?
+## 5. Dinamik elementlər
 
-Tələbdə varsa, **bug**. Tələbdə yoxdursa, amma istifadəçi ilişib qalırsa, **UX/tələb boşluğu** kimi yaz və severity-ni təsirə görə ver: qeydiyyatı tamamlaya bilmirsə, Low deyil. Keçid yolu olub-olmadığını da yoxla (məsələn, səhifəni yeniləmək axını başdan başladır).
+Pəncərə, menyu, bildiriş və siyahı üçün: düzgün vaxtda açılır və bağlanır; Esc, X və kənara klik işləyir və yazılan mətn xəbərdarlıqsız itmir; başqa elementin altında qalmır; uzun mətn və çox element düzülüşü pozmur; kiçik ekranda hər düyməyə çatmaq olur; hərəkət edən element klik yerini dəyişmir.
 
-Əvvəl test edilmiş məhsulda məlum tapıntıları istə. Onları təkrar "yeni" kimi təqdim etmə, retest et və eyni növ boşluğu digər ekranlarda axtar: nömrə dəyişmirsə, email, ad və parol necədir?
+## 6. Bitmə meyarı
+
+- Obyekt–əməliyyat cədvəlində boş xana yoxdur.
+- P0 bəndlərinin hamısının nəticəsi və sübutu var.
+- Yoxlanmayanların səbəbi yazılıb.
+- Tapılan hər boşluq qonşu ekranlarda da yoxlanıb.
 
 ## Hesabat bölmələri
 
-**Yoxlama xəritəsi**
-
-| Ekran / addım | Element | Yoxlama | Nəticə | Tapıntı |
-|---|---|---|---|---|
-
-**Tapıntılar** - hər biri `bug.md` formatında.
+Obyekt–əməliyyat cədvəli, tapıntılar (`bug.md` formatında), qalan risk.

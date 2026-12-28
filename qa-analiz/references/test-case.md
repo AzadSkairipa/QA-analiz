@@ -10,7 +10,12 @@
 | Status və mərhələlər | Vəziyyət keçidləri, icazəsiz keçidlər də daxil |
 | Rollar | Rol və əməliyyat matrisi |
 
-Sonra tələbin yazmadığı, amma real olan halları əlavə et: ikiqat klik, səhifənin yenilənməsi, şəbəkənin kəsilməsi, boşluqlar, xüsusi simvollar və Azərbaycan hərfləri (ə, ı, İ, ğ, ş), paralel sessiya.
+| Çoxlu müstəqil parametr | Cütlük üsulu: hər iki dəyər cütü ən azı bir dəfə |
+| Zəncirvari proses | Ssenari: əsas yol, alternativ yol, səhv yolu |
+
+Sonra `yoxlama-kataloqu.md`-dən uyğun bölmələri götür və tələbin yazmadığı halları əlavə et. Kataloqu olduğu kimi köçürmə: addımı, məlumatı və gözlənilən nəticəni məhsula uyğunlaşdır.
+
+**Test məlumatı.** Real adamın məlumatını işlətmə. E-poçt üçün `example.com` və ya istifadəçinin öz qutusu, heç vaxt çatmamalı ünvan üçün `.invalid`. Kart üçün yalnız ödəniş xidmətinin rəsmi test nömrəsi. Hərflər üçün `Şəhla Əliyeva-İsmayılova`, `O'Brien`, `محمد`. Köhnə, sərhəd və boş qeydi qəsdən seç: təzə data ilə hər şey düzgün görünür.
 
 ## Yaxşı test case
 

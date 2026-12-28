@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="12" failures="5" skipped="1">
+  <testsuite name="auth" tests="4" failures="0" skipped="0">
+    <testcase classname="auth" name="login_ok" time="1.2"/>
+    <testcase classname="auth" name="login_wrong_password" time="0.9"/>
+    <testcase classname="auth" name="logout" time="0.7"/>
+    <testcase classname="auth" name="reset_password" time="2.1"/>
+  </testsuite>
+  <testsuite name="orders" tests="5" failures="4" skipped="0">
+    <testcase classname="orders" name="create" time="30.0"><failure message="ConnectionError: db-test:5432 refused">ConnectionError: db-test:5432 refused</failure></testcase>
+    <testcase classname="orders" name="edit" time="30.0"><failure message="ConnectionError: db-test:5432 refused">ConnectionError: db-test:5432 refused</failure></testcase>
+    <testcase classname="orders" name="cancel" time="30.0"><failure message="ConnectionError: db-test:5432 refused">ConnectionError: db-test:5432 refused</failure></testcase>
+    <testcase classname="orders" name="total_with_discount" time="1.4"><failure message="AssertionError: expected 90.00, got 81.00">AssertionError: expected 90.00, got 81.00 (coupon SALE10, subtotal 100.00)</failure></testcase>
+    <testcase classname="orders" name="list" time="1.1"/>
+  </testsuite>
+  <testsuite name="payment" tests="3" failures="1" skipped="1">
+    <testcase classname="payment" name="pay_card" time="0"><skipped message="flaky, disabled 2026-10-02"/></testcase>
+    <testcase classname="payment" name="refund" time="5.0"><failure message="TimeoutError: element '#refund-btn' not found">TimeoutError: element '#refund-btn' not found</failure></testcase>
+    <testcase classname="payment" name="receipt" time="1.8"/>
+  </testsuite>
+</testsuites>

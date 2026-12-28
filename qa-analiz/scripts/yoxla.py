@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""QA köməkçisi: icra siyahısı, əhatə, göstəricilərin uyğunluğu və faylların real formatı."""
+import argparse
+import csv
+import hashlib
+import os
+import re
+import sys
+import zipfile
+from collections import defaultdict
+
+LIMITS = {1000, 5000, 10000, 50000, 100000}
+CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "yoxlama-kataloqu.md")
+STATUSES = ("kecdi", "kecmedi", "yoxlanmayib", "aid deyil")
+ALIASES = {"pass": "kecdi", "passed": "kecdi", "fail": "kecmedi", "failed": "kecmedi",
+           "not tested": "yoxlanmayib", "blocked": "yoxlanmayib", "n/a": "aid deyil"}
+FIELDS = ["id", "pr", "icaze", "test", "addim", "gozlenilen", "status", "subut", "problem_id"]
+
+
+def split_list(text):
+    return {part.strip() for part in text.split(",") if part.strip()} if text else set()
+
+
+def make_checklist(output, modules, priorities):
+    with open(CASES, encoding="utf-8") as handle:
+        rows = [[cell.strip() for cell in line.strip().strip("|").split("|")]
+                for line in handle if line.startswith("| TC-")]
+    known = {row[0].split("-")[1] for row in rows}
+    if modules - known:
+        sys.exit(f"Xəta: belə modul yoxdur: {', '.join(sorted(modules - known))}. Var: {', '.join(sorted(known))}")
+    if priorities - {"P0", "P1", "P2"}:
+        sys.exit("Xəta: prioritet P0, P1 və ya P2 olmalıdır")
+    if os.path.exists(output):
+        sys.exit(f"Xəta: {output} artıq var, nəticələr itməsin deyə üzərinə yazılmır")
+    chosen = [row for row in rows if (not modules or row[0].split("-")[1] in modules)
+              and (not priorities or row[1] in priorities)]
+    with open(output, "w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(FIELDS)
+        for row in chosen:
+            access = "baxis" if row[2] == "\U0001f50d" else "icaze lazimdir"
+            writer.writerow([row[0], row[1], access, *row[3:6], "", "", ""])
+    print(f"{len(chosen)} test case yazıldı: {output}")
+    return 0
+
+
+def check_coverage(path):
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        sample = handle.read(2048)
+        handle.seek(0)
+        header = sample.splitlines()[0] if sample else ""
+        reader = csv.DictReader(handle, delimiter=";" if header.count(";") > header.count(",") else ",")
+        missing = {"id", "pr", "status", "subut", "problem_id"} - set(reader.fieldnames or [])
+        if missing:
+            sys.exit(f"Xəta: sütun çatışmır: {', '.join(sorted(missing))}")
+        rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in reader]
+    if not rows:
+        sys.exit("Xəta: siyahı boşdur")
+    totals, problems, risks = defaultdict(lambda: defaultdict(int)), [], []
+    for row in rows:
+        status = row["status"].lower().replace("ç", "c").replace("ə", "e").replace("ı", "i")
+        status = ALIASES.get(status, status)
+        parts = row["id"].split("-")
+        module = parts[1] if len(parts) > 2 else row["id"]
+        totals[module]["cemi"] += 1
+        if status not in STATUSES:
+            problems.append(f"{row['id']}: status " + (f"tanınmır ({row['status']})" if status else "boşdur"))
+            continue
+        totals[module][status] += 1
+        if not row["subut"]:
+            problems.append(f"{row['id']}: sübut və ya səbəb yazılmayıb")
+        if status == "kecmedi" and not row["problem_id"]:
+            problems.append(f"{row['id']}: keçməyib, problem ID-si yoxdur")
+        if status == "yoxlanmayib" and row["pr"] == "P0":
+            risks.append(row["id"])
+    print(f"{'Modul':<8}{'Cəmi':>6}{'Keçdi':>8}{'Keçmədi':>9}{'Yoxlanmayıb':>13}{'Aid deyil':>11}")
+    for module, count in totals.items():
+        print(f"{module:<8}{count['cemi']:>6}{count['kecdi']:>8}{count['kecmedi']:>9}"
+              f"{count['yoxlanmayib']:>13}{count['aid deyil']:>11}")
+    if risks:
+        print("\nQalan risk, yoxlanmayan P0: " + ", ".join(risks))
+    for problem in problems:
+        print("  ! " + problem)
+    return len(problems)
+
+
+def number(text):
+    """1 240 / 1,240 / 1.240 -> 1240; 12,5 / 12.5 / 45% -> 12.5, 45. Dəqiq üç rəqəm minlik sayılır."""
+    text = "".join(ch for ch in text if ch not in " \u00a0\u202f'%")
+    if re.fullmatch(r"-?\d{1,3}([.,]\d{3})+", text):
+        return int(re.sub(r"[.,]", "", text))
+    if re.fullmatch(r"-?\d+", text):
+        return int(text)
+    if re.fullmatch(r"-?\d{1,3}(,\d{3})+\.\d+", text):
+        return float(text.replace(",", ""))
+    if re.fullmatch(r"-?\d{1,3}(\.\d{3})+,\d+", text):
+        return float(text.replace(".", "").replace(",", "."))
+    return float(text.replace(",", "."))
+
+
+def check_counts(path, tolerance):
+    groups, problems = defaultdict(list), 0
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        sample = handle.read(2048)
+        handle.seek(0)
+        reader = csv.DictReader(handle, delimiter=";" if sample.count(";") > sample.count(",") else ",")
+        missing = {"gosterici", "sert", "yer", "deyer"} - set(reader.fieldnames or [])
+        if missing:
+            sys.exit(f"Xəta: sütun çatışmır: {', '.join(sorted(missing))}")
+        for line, row in enumerate(reader, 2):
+            try:
+                value = number(row["deyer"] or "")
+            except ValueError:
+                sys.exit(f"Xəta: {line}-ci sətirdə dəyər ədəd deyil: {row['deyer']!r}")
+            groups[(row["gosterici"].strip(), row["sert"].strip())].append((row["yer"].strip(), value))
+    if not groups:
+        sys.exit("Xəta: faylda ölçmə yoxdur")
+    for (query, period), items in groups.items():
+        low, high = min(v for _, v in items), max(v for _, v in items)
+        base = max(abs(low), abs(high))
+        spread = (high - low) / base * 100 if base else 0
+        if len(items) < 2:
+            verdict = "MÜQAYİSƏ YOXDUR (bir ölçmə)"
+        elif spread > tolerance:
+            verdict, problems = f"UYĞUN GƏLMİR, fərq {spread:.1f}%", problems + 1
+        else:
+            verdict = "UYĞUNDUR" + (f", fərq {spread:.1f}%" if spread else "")
+        print(f"\n{query} | {period}: {verdict}")
+        for module, value in sorted(items, key=lambda item: -item[1]):
+            note = "  <- limit şübhəsi" if value in LIMITS else ""
+            if value == 0 and high:
+                note = "  <- sıfır, digərlərində data var"
+            print(f"  {value:>12}  {module}{note}")
+    return problems
+
+
+def real_type(path):
+    with open(path, "rb") as handle:
+        head = handle.read(512)
+    if not head:
+        return "boş fayl"
+    if head.startswith(b"%PDF"):
+        return "pdf"
+    if head.startswith(b"PK"):
+        try:
+            with zipfile.ZipFile(path) as archive:
+                names = archive.namelist()
+        except zipfile.BadZipFile:
+            return "zədəli zip"
+        for prefix, kind in (("word/", "docx"), ("xl/", "xlsx"), ("ppt/", "pptx")):
+            if any(name.startswith(prefix) for name in names):
+                return kind
+        return "zip"
+    if head.lstrip().lower().startswith((b"<!doctype", b"<html")):
+        return "html (çox güman xəta səhifəsi)"
+    if head.lstrip().startswith((b"{", b"[")):
+        return "json (çox güman xəta cavabı)"
+    return "mətn/csv" if b"\0" not in head else "naməlum"
+
+
+def check_files(paths):
+    problems, seen = 0, {}
+    for path in paths:
+        if not os.path.isfile(path):
+            print(f"TAPILMADI  {path}")
+            problems += 1
+            continue
+        wanted, actual = os.path.splitext(path)[1].lstrip(".").lower(), real_type(path)
+        good = actual == wanted or (wanted in ("csv", "txt") and actual == "mətn/csv")
+        problems += not good
+        print(f"{'OK        ' if good else 'UYĞUN DEYİL'} {os.path.basename(path)}: "
+              f"uzantı {wanted or '-'}, real {actual}, {os.path.getsize(path)} bayt")
+        with open(path, "rb") as handle:
+            digest = hashlib.sha256(handle.read()).hexdigest()
+        if digest in seen and os.path.splitext(seen[digest])[1].lower() != os.path.splitext(path)[1].lower():
+            print(f"            məzmunu {os.path.basename(seen[digest])} ilə tam eynidir")
+        seen.setdefault(digest, path)
+    return problems
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    counts = commands.add_parser("say", help="CSV: gosterici,sert,yer,deyer")
+    counts.add_argument("csv")
+    counts.add_argument("--tolerans", type=float, default=0.0, help="icazəli fərq, faizlə")
+    files = commands.add_parser("fayl", help="ixrac fayllarının real formatı")
+    files.add_argument("paths", nargs="+")
+    plan = commands.add_parser("siyahi", help="kataloqdan icra siyahısı (CSV)")
+    plan.add_argument("--modul", default="", help="məsələn GIR,FRM; boş = hamısı")
+    plan.add_argument("--pr", default="", help="məsələn P0,P1")
+    plan.add_argument("-o", "--output", default="icra.csv")
+    coverage = commands.add_parser("ehate", help="doldurulmuş icra siyahısını yoxla")
+    coverage.add_argument("csv")
+    args = parser.parse_args()
+    if args.command == "siyahi":
+        sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr)))
+    if args.command == "say":
+        problems = check_counts(args.csv, args.tolerans)
+    elif args.command == "ehate":
+        problems = check_coverage(args.csv)
+    else:
+        problems = check_files(args.paths)
+    print(f"\nProblem sayı: {problems}")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()
