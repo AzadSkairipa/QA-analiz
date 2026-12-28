@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Bu skill-dən istifadə edirsinizsə, müəllifə istinad edin. If you use this skill, please credit the author."
+title: "qa-analiz: professional QA analysis skill for Claude"
+type: software
+authors:
+  - name: "AzadSkairipa"
+    website: "https://github.com/AzadSkairipa"
+repository-code: "https://github.com/AzadSkairipa/QA-analiz"
+url: "https://github.com/AzadSkairipa/QA-analiz"
+license: MIT
+date-released: 2026-12-28
