@@ -24,6 +24,15 @@ JUnit/XML hesabatını əl ilə sayma, skriptlə oxu: `python <skill-qovluğu>/s
 | Qrup | Testlər | Təsnifat | Sübut | Severity | Növbəti addım |
 |---|---|---|---|---|---|
 
+**Release üçün faktlar** (qərar soruşulubsa). Hər birinin yanında "indi yoxlanıb" və ya "deyilib" yaz:
+
+- nə çıxır, hansı versiya, son versiyada qısa yoxlama keçib?
+- açıq, düzəlib-yoxlanıb, düzəlib-yoxlanmayıb, təxirə salınıb problemlər;
+- yoxlanmayan sahələr və hər birinin riski;
+- data dəyişikliyi geri qaytarılır, canlı ayarlar və açarlar hazırdır;
+- **geri dönüş yolu:** necə, neçə dəqiqəyə, sınanıb?
+- release-dən sonra ilk saatlarda nəyə baxılacaq və kim baxacaq.
+
 **Release qərarı** (soruşulubsa və ya kontekst tələb edirsə)
 
 - **Go:** əsas axınlar yoxlanılıb, açıq Critical və High yoxdur

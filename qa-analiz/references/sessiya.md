@@ -54,4 +54,8 @@ Böyük yoxlama bir oturuşa sığmır. Hər sessiyanın bir mövzusu, 60–90 d
 | Nə indicə düzəlib? | Düzəliş və qonşusu |
 | Nə tez-tez sınır? | Keçmiş problemlər üzrə ilk üç sahə |
 
+**Təsir sahəsi.** Dəyişən hər şey üçün soruş: başqa harada işlənir? Ortaq komponent, baza sorğusu, eyni məntiqin mobil versiyası, digər rolun ekranı, hesabat, ixrac, məktub, bildiriş, arxa plan işi, icazə. Bu siyahı təkrar yoxlamanın sərhədidir.
+
+Yoxlamanı istifadəçiyə gedəcək **son versiyada** et, əvvəl keşi təmizlə. Ən çox səssiz sınanlar: saylar və cəmlər, boş vəziyyət, icazələr, dar ekran, yüklənmə və xəta halları, sürət.
+
 Kod varsa, dəyişən faylları (`git diff --stat`) funksiyalara bağla və seçimi əsaslandır. Nəyi buraxdığını da yaz.

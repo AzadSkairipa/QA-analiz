@@ -48,4 +48,20 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 
 **Yoxlama:** göndərməzdən əvvəl sayları cədvəldən yenidən say, hər ID-nin bir dəfə işləndiyinə, hər iddianın sübutuna və məxfi məlumatın gizləndiyinə bax.
 
+## Hesabat harada aldadır
+
+| Yanlış | Düzgün |
+|---|---|
+| "94% keçib", 80 testdən 30-u işlədilməyib | "50 testdən 47-si keçib, 30-u işlədilməyib" |
+| Bloklanan testlər saydan düşüb | Ayrıca sətir, səbəbi ilə |
+| 89,6% "90%, şərt ödənib" kimi yazılıb | "89,6%, 90% şərti ödənməyib" |
+| "Bir neçə xırda problem", halbuki High açıqdır | Severity üzrə siyahı |
+| "Sistem stabildir" | Nə yoxlanıb və nə tapılıb |
+| "Qalanı da keçəcək" | "30 test qalır" |
+| "Xəta 100% artıb" (1-dən 2-yə) | Sayları yaz |
+| Təkrar yoxlanan test iki dəfə sayılıb | Hər test bir dəfə, son nəticəsi ilə |
+| "Release təsdiqləndi" | "Təklif: Go. Qərar: <məsul şəxs>" |
+
+Yalnız xülasəni oxuyan adamda bütün hesabatı oxuyanla eyni təəssürat qalmalıdır.
+
 **ID:** problemlər `BUG-01`, tələb tapıntıları `F-01`, suallar `S-01`. Layihənin öz sistemi varsa, onu davam etdir.

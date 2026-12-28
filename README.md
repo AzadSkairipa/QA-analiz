@@ -13,7 +13,8 @@ Claude üçün peşəkar QA analiz skill-i. İstənilən sayt, tətbiq və API �
 - Tələblərdə boşluq, ziddiyyət və risk tapır
 - Test case yazır, əhatəni göstərir
 - Funksiyanı 12 istiqamətdə dərin yoxlayır ("özümə olur, başqasına?", "indi olur, aylar sonra?")
-- Bug və müştəri şikayətini araşdırır
+- Bug və müştəri şikayətini araşdırır, "bu xətadır, yoxsa belə olmalıdır?" sualını 11 meyarla cavablandırır
+- Riski qiymətləndirir, az vaxtda haradan başlamağı göstərir
 - Rəqəmləri ekran, hesabat və API arasında tutuşdurur
 - Test və CI nəticələrini oxuyur, release üçün əsaslandırılmış qərar təklif edir
 - AI funksiyalarını, API-ni, mobil görünüşü, dili və əlçatanlığı yoxlayır
@@ -39,7 +40,7 @@ Adi sözlə yazın və materialı əlavə edin:
 
 > Bu test nəticələrinə bax, sabah release edə bilərik?
 
-Nümunə nəticə: [`numune/qeydiyyat-hesabati.docx`](numune/qeydiyyat-hesabati.docx) (uydurma tapşırıq əsasında).
+Nümunə nəticələr (uydurma data əsasında): [tələblərin analizi](numune/qeydiyyat-hesabati.docx), [müştəri şikayəti](numune/sikayet-hesabati.docx).
 
 Eyni məhsulu tez-tez yoxlayırsınızsa, layihənizdə [`qa-qeydler.md`](qa-analiz/assets/qa-qeydler.md) saxlayın: mühit, rollar, qərarlar, məlum problemlər. Skill onu hər dəfə oxuyur.
 
@@ -52,10 +53,14 @@ Skill canlı mühitdə dəyişiklikdən, göndərişdən və silmədən əvvəl 
 | Yer | Nədir |
 |---|---|
 | `qa-analiz/SKILL.md` | Əsas qaydalar və rejimlər |
-| `qa-analiz/references/` | Hər rejimin metodu, 144 bəndlik yoxlama kataloqu |
-| `qa-analiz/scripts/yoxla.py` | İcra siyahısı, əhatə, rəqəm, fayl, link və JUnit yoxlaması |
+| `qa-analiz/references/` | Hər rejimin metodu, 147 bəndlik yoxlama kataloqu |
+| `qa-analiz/scripts/yoxla.py` | İcra siyahısı, əhatə, rəqəm, fayl, link, test case və JUnit yoxlaması |
 | `qa-analiz/scripts/md_to_docx.py` | Word hesabatı |
 | `qa-analiz/evals/` | Skill-in öz sınaq nümunələri |
+
+### Mənbələr
+
+Metodlar beynəlxalq QA təcrübəsinə və açıq repolara əsaslanır, öz sözlərimizlə uyğunlaşdırılıb: [`MENBELER.md`](qa-analiz/MENBELER.md).
 
 ### Müəlliflik və lisenziya
 
@@ -70,7 +75,7 @@ Skill-in müəllifi [Azad Musayevdir](https://github.com/AzadSkairipa). [MIT](LI
 
 A professional QA analysis skill for Claude. It works on any website, app or API and writes an evidence-based Word report in the language you ask in. The instructions are written in Azerbaijani; Claude follows them in any language.
 
-**What it does:** requirements review, test case design, deep exploratory checks along 12 axes ("works for me, but for someone else?", "works now, but months later?"), bug and customer complaint analysis, number reconciliation, API and AI feature checks, retest and regression scope, test run analysis and release recommendations.
+**What it does:** requirements review, test case design, deep exploratory checks along 12 axes ("works for me, but for someone else?", "works now, but months later?"), bug and customer complaint analysis, number reconciliation, API and AI feature checks, risk scoring, retest and regression scope, test run analysis and release recommendations.
 
 **What it does not do:** fix code, write automated tests, run load tests or penetration tests, or promise that no bugs remain.
 
@@ -83,6 +88,8 @@ A professional QA analysis skill for Claude. It works on any website, app or API
 > Test the signup flow on our staging site in detail: \<link\>
 
 The skill asks before it changes, sends or deletes anything on a live system. Use it only on systems you are allowed to test.
+
+**Sources:** methods and open repositories that inspired this skill are credited in [`MENBELER.md`](qa-analiz/MENBELER.md).
 
 **Author and license:** created by [Azad Musayev](https://github.com/AzadSkairipa), released under [MIT](LICENSE). You may use, change and share it. Copies and modified versions must keep the copyright and license notice. Please also credit the source when you mention or build on it:
 

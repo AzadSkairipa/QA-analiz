@@ -43,7 +43,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-GIR-05 | P1 | ✋ | Yarımçıq qeydiyyat | Təsdiqdən əvvəl çıx, sonra eyni ünvanla qayıt | Davam etmək olur, ünvan "tutulmuş" qalmır |
 | TC-GIR-06 | P0 | ✋ | Giriş | Düzgün, səhv parol, mövcud olmayan hesab | Mesaj hesabın olub-olmadığını açmır, cəhdlər məhdudlaşır |
 | TC-GIR-07 | P0 | ✋ | Parolun bərpası | Linki iki dəfə aç, yeni link istə, köhnəsini yoxla | Link bir dəfəlik və müddətlidir, bərpadan sonra giriş işləyir |
-| TC-GIR-08 | P1 | ✋ | Digər giriş üsulu | Google və s. ilə açılmış hesabda parol təyin etmək, üsulu ayırmaq | İstifadəçi hesabsız qalmır |
+| TC-GIR-08 | P1 | ✋ | Digər giriş üsulu | Google, Apple və ya telefonla açılmış hesabda parol təyin etmək, üsulu ayırmaq | İstifadəçi hesabsız qalmır |
 | TC-GIR-09 | P0 | ✋ | Çıxış | Çıx, "geri" düyməsini bas, ikinci taba bax | Şəxsi data görünmür |
 | TC-GIR-10 | P1 | ✋ | Sessiyanın bitməsi | Forma doludur, sessiya bitir | Məlumat itmir və ya əvvəlcədən xəbərdarlıq çıxır, girişdən sonra həmin yerə qayıdır |
 | TC-GIR-11 | P1 | ✋ | Ünvanın formatı | Giriş və parol bərpasında `ad`, `ad@`, `ad@domen` | Səhv dərhal sahənin yanında yazılır |
@@ -79,6 +79,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-FRM-09 | P1 | ✋ | Asılı sahələr | Seçimi dəyiş, sonra geri qaytar | Gizlənən sahənin köhnə dəyəri göndərilmir |
 | TC-FRM-10 | P2 | 🔍 | Klaviatura | Tab, Enter, Esc | Ardıcıllıq məntiqlidir |
 | TC-FRM-11 | P0 | ✋ | Sahələrin uyğunluğu | Hər sahəyə fərqli dəyər yaz, saxla, yenidən aç | Hər dəyər öz sahəsindədir. Ad, nümunə mətn və seçim siyahısı sahəyə uyğundur (ölkə / rayon qarışmır) |
+| TC-FRM-12 | P0 | ✋ | Uğur mesajı | Şəbəkəni yavaşlat və ya kəs, saxla | Uğur mesajı yalnız server təsdiqləyəndən sonra çıxır, uğursuz olanda dəyişiklik geri qayıdır |
 
 ## CRD: Yarat, dəyiş, sil
 
@@ -107,6 +108,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-SYH-06 | P1 | 🔍 | Vəziyyəti saxlamaq | Detala keç, geri qayıt, linki paylaş | Filtr və səhifə qalır |
 | TC-SYH-07 | P1 | ✋ | Toplu əməliyyat | Bir neçəsini seç, səhifəni dəyiş | Neçə qeydə təsir edəcəyi yazılır |
 | TC-SYH-08 | P2 | 🔍 | Böyük siyahı | Ən çox datası olan hesab | Donmur, say dəqiqdir |
+| TC-SYH-09 | P1 | 🔍 | Sürətli axtarış | Tez-tez yaz və sil, yavaş şəbəkədə | Nəticə son yazılan sözə aiddir, köhnə cavab onu əvəz etmir |
 
 ## FYL: Fayl yükləmə
 
@@ -209,6 +211,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-ASN-03 | P1 | ✋ | Uğursuzluq | İşi səhv məlumatla başlat | Səbəb və təkrar cəhd var, "gözləyir"də qalmır |
 | TC-ASN-04 | P1 | ✋ | Ləğv | Yarıda dayandır | Yarımçıq nəticə tam kimi görünmür |
 | TC-ASN-05 | P1 | ✋ | Paralel | Eyni işi iki dəfə başlat | İkiqat nəticə yaranmır |
+| TC-ASN-06 | P1 | 🔍 | Canlı yenilənmə | Səhifəni uzun müddət açıq saxla, şəbəkəni kəs və qaytar | Status yenilənir, köhnə məlumat canlı kimi görünmür |
 
 ## INT: Xarici sistemlərə qoşulma
 

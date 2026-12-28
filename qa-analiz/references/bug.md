@@ -9,6 +9,24 @@
 5. **Təsir sahəsinə bax:** eyni kod və ya məntiq başqa harada işlənir, neçə istifadəçi və hansı data təsirlənib.
 6. **Qərarlara bax:** nəzərdə tutulubsa, bug deyil. Amma istifadəçi səbəbini görmürsə, UX boşluğudur.
 
+### Səbəbi ayırmaq
+
+- **Fakt və yozum:** "Yaşıl mesaj çıxdı" faktdır, "yadda saxlandı" yozumdur.
+- **Ən azı iki fərziyyə yaz** və onları ayıran təcrübəni seç: "A doğrudursa, bunu görərəm, B doğrudursa, onu." Tək fərziyyə yalnız özünü təsdiqləyir.
+- **Hər dəfə bir şeyi dəyiş:** data, istifadəçi, mühit, vaxt, ardıcıllıq, ikinci sessiya, keş.
+- **Addımları azalt:** xəta qaldıqca artıq addımı və datanı çıxar.
+- **Qatı tap:** eyni işi ekranla və şəbəkə sorğusu ilə müqayisə et.
+
+| Ekran | API | Çox güman ki |
+|---|---|---|
+| Səhv | Düz | Ekran tərəfi: göndərmə, göstərmə, köhnə vəziyyət |
+| Düz | Səhv | Yoxlama yalnız ekrandadır, birbaşa sorğu ondan yan keçir |
+| Səhv | Səhv | Server, data və ya inteqrasiya |
+| Düz | Düz | Şərt tapılmayıb: vaxt, sessiya, data, eyni vaxtda iş |
+
+- **Aralıqlı xəta** nəzarət etmədiyin bir şərt deməkdir. Hər halın vaxtını, istifadəçisini və datasını yaz, naxış adətən üçüncü-dördüncüdə görünür.
+- Kod sətrini tapmaq şərt deyil. Komandanın işə başlaması üçün kifayət edəndə dayan.
+
 Səbəbə inam dərəcəsi ver: **Təsdiqlənib** (kod və ya təkrarlama ilə sübut olunub), **Ehtimal** (faktlara uyğundur, sübut natamamdır), **Naməlum**. Bir neçə fərziyyə varsa, hər birini ayıran yoxlamanı yaz.
 
 Bir şikayətdə bir neçə müstəqil xəta varsa, ayrı bug kimi yaz. Davranış tələbə uyğundursa, bug yox, tələb sualı ola bilər.

@@ -28,6 +28,8 @@ Skill analiz edir, məhsulun kodunu dəyişmir: yoxlanan obyekti yoxlama zamanı
 | "Detallı yoxla", "boşluqları tap" | `detalli-yoxlama.md` + `yoxlama-kataloqu.md` |
 | Konkret xəta, bug report | `bug.md` |
 | Müştəri şikayəti, "bəzən işləmir" | `sikayet.md` + `bug.md` |
+| "Bu bug-dır, yoxsa belə olmalıdır?", tələb yoxdur | `xetadirmi.md` |
+| "Haradan başlayaq?", az vaxt, qaçan xəta | `risk.md` |
 | Rəqəm, dashboard, hesabat uyğun gəlmir | `reqemler.md` |
 | API, inteqrasiya, webhook | `api.md` |
 | AI çat, AI xülasə, tövsiyə | `ai-funksiyalar.md` |
@@ -39,7 +41,7 @@ Fayllar `references/` qovluğundadır. Yalnız lazım olanı oxu, `yoxlama-katal
 
 Sorğu ümumidirsə, rejimi materialdan çıxar və seçimini bir cümlə ilə bildir. Yalnız cavab nəticəni ciddi dəyişəcəksə, bir sual ver.
 
-**Dərinliyi riskə görə seç:**
+**Dərinliyi riskə görə seç** (bal cədvəli `risk.md`-dədir):
 
 | Səviyyə | Nə vaxt | Nə edilir |
 |---|---|---|
@@ -68,7 +70,7 @@ Sorğu ümumidirsə, rejimi materialdan çıxar və seçimini bir cümlə ilə b
 ## 4. Analiz qaydaları
 
 - **Faktı ehtimaldan ayır.** Hər tapıntının mənbəyi olsun: tələb ID-si, fayl:sətir, loq sətri, ekran. Sübut yoxdursa, "Ehtimal" yaz və necə yoxlamağı göstər.
-- **Gözləniləni əsaslandır.** Tələb, məhsulun öz vədi, məhsulun digər yerləri, əvvəlki davranış, ümumi standart, istifadəçinin haqlı gözləntisi. Heç biri yoxdursa, bug yox, sualdır.
+- **Gözləniləni əsaslandır:** nə ilə uyğun gəlmir və kimə təsir edir? Meyarlar `xetadirmi.md` faylındadır. Heç biri yoxdursa, bug yox, sualdır.
 - **Olmayan tələbi icad etmə.** Limit və ya mesaj mətni verilməyibsə, açıq sual et.
 - **Eyni problemi iki dəfə yazma.** Məlum problemlərə və qərarlara bax. Bir kökdən gələnləri birləşdir.
 - **Öz fərziyyəni təkzib etməyə çalış.** Tapıntını yazmazdan əvvəl onu başqa cür izah edən bir hal yoxla. İlk ağla gələn səbəb çox vaxt yarımçıqdır.
@@ -96,6 +98,7 @@ python <skill-qovluğu>/scripts/yoxla.py fayl hesabat.xlsx       # faylın real 
 python <skill-qovluğu>/scripts/yoxla.py cem paylar.csv --sutun pay --hedef 100
 python <skill-qovluğu>/scripts/yoxla.py junit hesabat.xml       # test nəticələri
 python <skill-qovluğu>/scripts/yoxla.py link unvanlar.txt       # linklər və API: yalnız GET
+python <skill-qovluğu>/scripts/yoxla.py lint hesabat.md         # qeyri-müəyyən test case, təkrar ID
 ```
 
 Status: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.

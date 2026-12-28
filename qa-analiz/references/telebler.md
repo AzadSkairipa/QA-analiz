@@ -15,6 +15,26 @@ Hər tələb üçün soruş: bunu keçdi/keçmədi şəklində yoxlaya bilərəm
 
 Tələb yoxdursa, müşahidə olunan davranışdan fərziyyə siyahısı çıxar və "Fərziyyə" kimi işarələ.
 
+## Şübhəli sözlər
+
+Söz özü xəta deyil. İki nəfər onu fərqli hazırlaya və ya yoxlaya bilərsə, sual ver.
+
+| Növ | Sözlər | Sual |
+|---|---|---|
+| Ölçüsüz keyfiyyət | tez, sürətli, yüngül, etibarlı | Neçə saniyə, hansı şəraitdə? |
+| Zövq | rahat, sadə, müasir, gözəl | İstifadəçi nəyi edə bilsə, tamam sayılır? |
+| Məcburiliyi bilinmir | olsa yaxşıdır, mümkünsə, istəyə görə | Olmasa, qəbul edilir? |
+| Tezlik və say | bəzən, adətən, bir neçə, böyük | Rəqəm nədir? Qalan hallarda nə olur? |
+| Açıq siyahı | və s., kimi, məsələn | Tam siyahı hansıdır? |
+| Kim bilinmir | göndərilir, yenilənir, təsdiqlənir | Kim edir, kim alır? |
+| Vaxt | dərhal, real vaxtda, mütəmadi | Nə qədər müddətə, hansı tezlikdə? |
+| Mütləq | həmişə, heç vaxt, bütün | İstisna həqiqətən yoxdur? |
+| Tərifsiz | uyğun, düzgün, lazımi | Hansı şərtlə uyğun sayılır? |
+| Müqayisə | daha yaxşı, daha sürətli | Nədən və nə qədər? |
+| Xəta | xəta göstərilir | Hansı mətn, sonra nə etmək olar, yazılan məlumat qalır? |
+
+"Olmalıdır", "ola bilər" kimi sözlərin məcburiliyini sənədin öz tərifindən götür. Tərif yoxdursa, fərz etmə, soruş.
+
 ## Hesabat bölmələri
 
 **Tapıntılar**

@@ -26,6 +26,10 @@ Sonra `yoxlama-kataloqu.md`-dən uyğun bölmələri götür və tələbin yazma
 
 Eyni riski təkrar yoxlayan halları birləşdir. Say hədəf deyil, əhatə hədəfdir.
 
+**Skriptlə yoxla:** `python <skill-qovluğu>/scripts/yoxla.py lint hesabat.md` qeyri-müəyyən gözlənilən nəticəni ("düzgün işləyir"), boş xananı və təkrar ID-ni göstərir. İki nəfər eyni nəticəyə baxıb "keçdi" və ya "keçmədi"də razılaşa bilmirsə, bəndi yenidən yaz.
+
+**Texnikanın həddi.** Bu üsullar yalnız bildiyin qaydaları yoxlayır. Bilmədiyin həddi (bazadakı sahə uzunluğu, serverin fayl limiti) tapmaq üçün sərbəst axtarış lazımdır. Səhv dəyərləri bir-bir yoxla, birlikdə versən, biri digərini gizlədir.
+
 ## Hesabat bölmələri
 
 **Test case-lər** (`--landscape` istifadə et)

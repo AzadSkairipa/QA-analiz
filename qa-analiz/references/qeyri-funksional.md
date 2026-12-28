@@ -38,6 +38,9 @@ Zəiflik axtarışı deyil, adi istifadəçinin görə bildiyi səhvlərdir:
 - Menyudan gizlənən səhifə birbaşa linklə də bağlıdır (öz test rolunla).
 - Giriş və bərpa mesajı hesabın olub-olmadığını açmır.
 - Token, parol və şəxsi məlumat URL-də, konsolda və xəta mətnində görünmür.
+- Mətn sahəsinə yazılan `<b>x</b>` digər ekranda mətn kimi görünür, qalın yazı kimi yox.
+- Ünvandakı yönləndirmə parametri (`next=`, `url=`) istifadəçini kənar sayta aparmır.
+- Cavablarda ekrana lazım olmayan məlumat (başqasının e-poçtu, daxili açar) yoxdur. Şəxsi fayllar girişsiz linklə açılmır.
 - Bütün səhifələr HTTPS-dir. Həssas dəyişiklik təkrar təsdiq istəyir.
 
 ## Hesabat bölmələri

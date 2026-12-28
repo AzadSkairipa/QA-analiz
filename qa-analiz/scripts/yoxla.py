@@ -214,6 +214,57 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 LEAKS = re.compile(rb"Traceback \(most recent|SQLSTATE\[|Stack trace:|at [\w.$]+\([\w]+\.java:\d+\)|\"trace\":\s*\[")
 
 
+VAGUE = re.compile(
+    r"^(hər şey |hamısı )?(düzgün|normal|yaxşı|problemsiz|lazımi kimi|gözlənildiyi kimi)( şəkildə)?"
+    r"( işləyir| işləməlidir| görünür| açılır| olur)?$|^(işləyir|işləməlidir|ok|uğurludur|problem yoxdur|xəta yoxdur)$"
+    r"|^(it )?(works|should work|works (correctly|fine|as expected)|as expected|looks (good|right|fine)|no (errors?|issues?))$",
+    re.IGNORECASE)
+OPEN_ENDED = re.compile(r"\bvə s\.|\betc\.|\bvə sair", re.IGNORECASE)
+
+
+def check_cases(path):
+    """Markdown cədvəllərində test case keyfiyyəti: gözlənilən nəticə, boş xana, təkrar ID."""
+    problems, seen, total, columns, fenced = [], {}, 0, None, False
+    with open(path, encoding="utf-8-sig") as handle:
+        for line_number, line in enumerate(handle, 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+            if fenced or not line.lstrip().startswith("|"):
+                columns = None
+                continue
+            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            if all(re.fullmatch(r":?-+:?", cell) for cell in cells):
+                continue
+            if columns is None:
+                lowered = [cell.lower() for cell in cells]
+                expected = [i for i, cell in enumerate(lowered) if cell.startswith(("gözlənilən", "expected"))]
+                columns = {"id": lowered.index("id") if "id" in lowered else None,
+                           "expected": expected[0] if expected else None,
+                           "steps": next((i for i, cell in enumerate(lowered) if cell.startswith(("addım", "step"))), None)}
+                continue
+            if columns["expected"] is None or columns["id"] is None or len(cells) <= columns["expected"]:
+                continue
+            total += 1
+            name, expected = cells[columns["id"]], cells[columns["expected"]].rstrip(".")
+            if name in seen:
+                problems.append(f"{line_number}: {name} təkrardır, ilk dəfə {seen[name]}-ci sətirdə")
+            seen.setdefault(name, line_number)
+            if not expected:
+                problems.append(f"{line_number}: {name} gözlənilən nəticə boşdur")
+            elif VAGUE.match(expected):
+                problems.append(f"{line_number}: {name} gözlənilən nəticə yoxlanıla bilmir: '{expected}'")
+            if columns["steps"] is not None and not cells[columns["steps"]]:
+                problems.append(f"{line_number}: {name} addım boşdur")
+            if any(OPEN_ENDED.search(cell) for cell in cells):
+                problems.append(f"{line_number}: {name} açıq siyahı ('və s.'), konkret yaz")
+    if not total:
+        sys.exit("Xəta: 'ID' və 'Gözlənilən nəticə' sütunlu cədvəl tapılmadı")
+    print(f"{total} test case oxundu")
+    for problem in problems:
+        print("  ! sətir " + problem)
+    return len(problems)
+
+
 def check_links(path, token_env, pause):
     token = os.environ.get(token_env) if token_env else None
     if token_env and not token:
@@ -326,6 +377,8 @@ def main():
     links.add_argument("file")
     links.add_argument("--token-env", default="", help="API açarının olduğu mühit dəyişəninin adı")
     links.add_argument("--fasile", type=float, default=0.3, help="sorğular arasında saniyə")
+    lint = commands.add_parser("lint", help="Markdown test case cədvəlinin keyfiyyəti")
+    lint.add_argument("file")
     args = parser.parse_args()
     if args.command == "siyahi":
         sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr)))
@@ -333,6 +386,8 @@ def main():
         problems = check_counts(args.csv, args.tolerans)
     elif args.command == "cem":
         problems = check_sum(args.csv, args.sutun, args.hedef, args.tolerans)
+    elif args.command == "lint":
+        problems = check_cases(args.file)
     elif args.command == "link":
         problems = check_links(args.file, args.token_env, max(args.fasile, 0.1))
     elif args.command == "junit":

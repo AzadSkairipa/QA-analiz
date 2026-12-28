@@ -25,7 +25,19 @@ Vaxt azdırsa, 1, 2, 5, 7 və 10-cu oxları yoxla: şikayətlər ən çox bunlar
 
 ## 2. Ardıcıllıq
 
-1. **Xəritə çıxar:** ekranlar, sahələr, düymələr, menyular, rollar. Xəritə olmadan nəyin yoxlanmadığı bilinmir.
+1. **Xəritə çıxar.** Yalnız ekranlara baxsan, görünməyən hissələr qalır. Yeddi tərəfdən bax:
+
+   | Tərəf | Sual |
+   |---|---|
+   | Quruluş | Nədən ibarətdir: səhifələr, servislər, arxa plan işləri |
+   | Funksiya | Nə edir: qaydalar, hesablamalar, yoxlamalar, xəta emalı |
+   | Data | Nə daxil olur, harada saxlanır, haradan çıxır, nə qədər yaşayır |
+   | Qapılar | Haradan girilir və çıxılır: ekran, API, fayl, məktub, inteqrasiya |
+   | Platforma | Nədən asılıdır: brauzer, cihaz, xarici servis |
+   | İstifadə | Kim, harada, nə qədər tez-tez, hansı tələskənlikdə işlədir |
+   | Zaman | Növbə, gözləmə, son tarix, saat qurşağı, köhnəlmə, eyni vaxtda iki nəfər |
+
+   Bilmədiyin xananı suala çevir. Hesabatda hansı tərəflərə baxmadığını yaz.
 2. **Obyektləri yaz:** hesab, sifariş, sənəd, mesaj, fayl, abunəlik və s.
 3. **Obyekt–əməliyyat cədvəlini doldur:** yarat, bax, tap, dəyiş, göndər, dayandır, sil, bərpa et, ixrac et. Xanalar: işləyir / işləmir / yoxdur / yoxlanmayıb.
 4. **"Yoxdur" xanasında soruş:** real istifadəçiyə lazım olarmı? Lazımdırsa, boşluqdur.
