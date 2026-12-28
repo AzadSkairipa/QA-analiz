@@ -34,6 +34,8 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 
 ## GIR: Qeydiyyat, giriş, sessiya
 
+Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonradan dəyişməsi oradadır.
+
 | ID | Pr. | İcazə | Test | Addım və məlumat | Gözlənilən nəticə |
 |---|---|---|---|---|---|
 | TC-GIR-01 | P0 | ✋ | Yeni qeydiyyat | Düzgün məlumat → təsdiq → ilk giriş | Hesab yaranır, istifadəçi növbəti addımı görür |
@@ -149,6 +151,8 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-MSJ-08 | P1 | ✋ | Söndürmək | Bir növü söndür | Yalnız o dayanır, vacib təhlükəsizlik bildirişi qalır |
 | TC-MSJ-09 | P1 | ✋ | Görünüş | Telefon, masaüstü, qaranlıq rejim, şəkilsiz | Oxunur |
 | TC-MSJ-10 | P1 | ✋ | Cavab | Məktuba cavab yaz | İtmir və ya cavab olunmadığı yazılır |
+| TC-MSJ-11 | P0 | ✋ | SMS kodu | Fərqli operatorların öz nömrələri, gəlmə vaxtını ölç | Gəlir, gecikəndə istifadəçi nə edəcəyini görür |
+| TC-MSJ-12 | P0 | ✋ | SMS həddi | Yeni kodu ardıcıl istə | Gözləmə və gündəlik hədd var, yad nömrəyə saysız SMS göndərmək olmur |
 
 ## ROL: Rol, komanda, icazə
 

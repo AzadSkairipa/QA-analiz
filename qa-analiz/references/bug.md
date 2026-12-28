@@ -27,7 +27,7 @@
 - **Aralıqlı xəta** nəzarət etmədiyin bir şərt deməkdir. Hər halın vaxtını, istifadəçisini və datasını yaz, naxış adətən üçüncü-dördüncüdə görünür.
 - Kod sətrini tapmaq şərt deyil. Komandanın işə başlaması üçün kifayət edəndə dayan.
 
-Səbəbə inam dərəcəsi ver: **Təsdiqlənib** (kod və ya təkrarlama ilə sübut olunub), **Ehtimal** (faktlara uyğundur, sübut natamamdır), **Naməlum**. Bir neçə fərziyyə varsa, hər birini ayıran yoxlamanı yaz.
+Səbəbə inam dərəcəsi ver: **Təsdiqlənib** (kod, təkrarlama və ya sistemin öz açıq cavabı, məsələn serverin rədd mətni ilə sübut olunub), **Ehtimal** (faktlara uyğundur, sübut natamamdır), **Naməlum**. Bir neçə fərziyyə varsa, hər birini ayıran yoxlamanı yaz.
 
 Bir şikayətdə bir neçə müstəqil xəta varsa, ayrı bug kimi yaz. Davranış tələbə uyğundursa, bug yox, tələb sualı ola bilər.
 

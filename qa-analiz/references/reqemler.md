@@ -61,4 +61,4 @@ Yazısı, yeri və ya linki iki rəqəmin eyni olduğunu deyirsə, **bug**. Fər
 | Ekran | Göstərici | Göstərir | Digər yer | Mənbə | Uyğundur | Səbəb |
 |---|---|---|---|---|---|---|
 
-Hər uyğunsuzluq üçün: fərqləndirən şərt, necə təsdiqlənib, ən kiçik düzəliş (sorğu və ya yazı). Sonda yoxlana bilməyən rəqəmlər.
+Mənbəyə girişin yoxdursa, "Mənbə" sütununu çıxar və bunu əhatədə yaz. Hər uyğunsuzluq üçün: fərqləndirən şərt, necə təsdiqlənib, ən kiçik düzəliş (sorğu və ya yazı). Sonda yoxlana bilməyən rəqəmlər.

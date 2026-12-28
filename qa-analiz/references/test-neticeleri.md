@@ -13,7 +13,11 @@ JUnit/XML hesabatını əl ilə sayma, skriptlə oxu: `python <skill-qovluğu>/s
    - **Flaky:** eyni kodda həm keçir, həm yıxılır. Bunu yalnız təkrar icra sübut edir, tək timeout yox.
    - **Naməlum:** sübut çatmır
 4. **Ötürülən testlərə bax:** kritik axını yoxlayan skip olunmuş test yaşıl nəticənin arxasında gizlənən riskdir.
-5. **Trend:** əvvəlki nəticə verilibsə, yeni yıxılanları köhnələrdən ayır.
+5. **"Keçdi"yə də şübhə et.** Baza işləməyən icrada keçən baza testi, 0 saniyəlik test, nəticəni yoxlamayan test yalançı yaşıl ola bilər.
+6. **Zəncirvari yıxılma:** fərqli mətnli iki yıxılma bir səbəbdən ola bilər (baza yoxdur → sifariş yaranmır → düymə görünmür). Mətnə görə qruplaşdırandan sonra buna bax.
+7. **Ötürülən test nə vaxtdan söndürülüb?** Tarixi varsa, günlə yaz.
+8. **Nəticə çıxacaq versiyanındır?** Faylda versiya və tarix yoxdursa, bunu yaz.
+9. **Trend:** əvvəlki nəticə verilibsə, yeni yıxılanları köhnələrdən ayır.
 
 ## Hesabat bölmələri
 
@@ -32,6 +36,8 @@ JUnit/XML hesabatını əl ilə sayma, skriptlə oxu: `python <skill-qovluğu>/s
 - data dəyişikliyi geri qaytarılır, canlı ayarlar və açarlar hazırdır;
 - **geri dönüş yolu:** necə, neçə dəqiqəyə, sınanıb?
 - release-dən sonra ilk saatlarda nəyə baxılacaq və kim baxacaq.
+
+"Release edə bilərik?" qısa sualdır: qərar, saxlayan səbəblər və nəyin dəyişməli olduğu kifayətdir. Mühit və naməlum qruplara severity yazılmır.
 
 **Release qərarı** (soruşulubsa və ya kontekst tələb edirsə)
 

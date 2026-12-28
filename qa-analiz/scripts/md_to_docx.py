@@ -26,6 +26,7 @@ def run(text, bold=False, code=False, extra=""):
     text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text)
     if not code:
         text = re.sub(r"\\([*_`~\[\]>#])", r"\1", text)
+        text = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "\u00a0", text)  # "12 480" iki sətrə bölünməsin
     if not text:
         return ""
     props = '<w:rStyle w:val="CodeChar"/>' if code else ""
@@ -116,7 +117,7 @@ def table(rows, total):
             fill = "DCE6F1" if i == 0 else SEVERITY.get(cell.strip("* ").lower())
             shade = f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>' if fill else ""
             out.append(f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>{shade}</w:tcPr>'
-                       f'{para(inline(cell, i == 0), "TableText")}</w:tc>')
+                       f'{para(inline(cell, i == 0), "TableText", "<w:keepNext/>" if i == 0 else "")}</w:tc>')
         out.append("</w:tr>")
     out.append("</w:tbl>" + para("", "TableText"))
     return "".join(out)
@@ -145,6 +146,12 @@ def convert(text, total):
             while i < len(lines) and lines[i].strip() and "|" in lines[i]:
                 rows.append(split_row(lines[i]))
                 i += 1
+            if body and body[-1].startswith("<w:p>") and "<w:keepNext/>" not in body[-1]:
+                # cədvəlin başlığı və ya giriş cümləsi ondan ayrılmasın
+                if body[-1].startswith("<w:p><w:pPr>"):
+                    body[-1] = re.sub(r'^<w:p><w:pPr>(<w:pStyle [^>]*/>)?', lambda m: m[0] + "<w:keepNext/>", body[-1])
+                else:
+                    body[-1] = "<w:p><w:pPr><w:keepNext/></w:pPr>" + body[-1][5:]
             body.append(table(rows, total))
             in_numbers = False
             continue

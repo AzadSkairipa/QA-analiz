@@ -233,6 +233,7 @@ def check_junit(paths):
     if not total:
         sys.exit("Xəta: test tapılmadı")
     print(f"Cəmi {total}: keçdi {counts['pass']}, yıxıldı {counts['fail']}, ötürüldü {counts['skip']}")
+    print(f"Yıxılma qrupu: {len(groups)} (xəta mətninə görə, bir səbəbdən ola bilər)")
     print(f"Keçmə: icra olunanlardan {counts['pass'] / executed * 100 if executed else 0:.1f}%, "
           f"ümumidən {counts['pass'] / total * 100:.1f}%")
     for message, names in sorted(groups.items(), key=lambda item: -len(item[1])):
@@ -353,6 +354,55 @@ def similarity(first, second):
     left, right = words(first), words(second)
     shared = len(left & right) / min(len(left), len(right)) if left and right else 0
     return max(shared, difflib.SequenceMatcher(None, first[0].lower(), second[0].lower()).ratio())
+
+
+def expand(text, prefix):
+    """"T-01, 03, T-05 – T-07" -> T-01, T-03, T-05, T-06, T-07."""
+    found = []
+    for first, last in re.findall(r"(?:%s-)?(\d+)(?:\s*(?:\.\.|–|—|-)\s*(?:%s-)?(\d+))?" % (prefix, prefix), text):
+        width, start, end = len(first), int(first), int(last or first)
+        if start <= end <= start + 200:
+            found += [f"{prefix}-{number:0{width}d}" for number in range(start, end + 1)]
+    return found
+
+
+def make_matrix(path, requirements):
+    """Test case cədvəlindən əhatə matrisi, saylar və cavab gözləyən bəndlər (Markdown)."""
+    cover, waiting, priorities, total = defaultdict(list), defaultdict(list), defaultdict(int), 0
+    prefix = re.match(r"\s*([^\W\d]+)-", requirements)
+    prefix = prefix[1] if prefix else "T"
+    for table in read_rows(path):
+        header = [cell.lower() for cell in table[0][1]]
+        result = next((i for i, cell in enumerate(header) if cell.startswith(("gözlənilən", "expected"))), None)
+        source = next((i for i, cell in enumerate(header) if cell.startswith(("tələb", "maddə", "requirement"))), None)
+        rank = next((i for i, cell in enumerate(header) if cell.startswith(("priority", "pr.", "prioritet"))), None)
+        if "id" not in header or result is None or source is None:
+            continue
+        for _, cells in table[1:]:
+            if len(cells) < len(header):
+                continue
+            total += 1
+            name = cells[header.index("id")]
+            if rank is not None:
+                priorities[cells[rank] or "yazılmayıb"] += 1
+            for item in dict.fromkeys(expand(cells[source], prefix) if re.search(prefix + r"-\d", cells[source]) else []):
+                cover[item].append(name)
+            for question in dict.fromkeys(re.findall(r"\bS-\d+", cells[result])):
+                waiting[question].append(name)
+    if not total:
+        sys.exit("Xəta: 'ID', 'Tələb' və 'Gözlənilən nəticə' sütunlu cədvəl tapılmadı")
+    wanted = list(dict.fromkeys(expand(requirements, prefix))) if requirements else sorted(cover)
+    missing = [item for item in wanted if item not in cover]
+    print("| Tələb | Test case |\n|---|---|")
+    for item in wanted + sorted(set(cover) - set(wanted)):
+        print(f"| {item} | {', '.join(cover[item]) if item in cover else 'Əhatə olunmayıb: <səbəb>'} |")
+    if waiting:
+        print("\n| Sual | Cavab gözləyən test case |\n|---|---|")
+        for question in sorted(waiting):
+            print(f"| {question} | {', '.join(waiting[question])} |")
+    blocked = {name for names in waiting.values() for name in names}
+    print(f"\nTest case: {total}" + "".join(f", {name}: {priorities[name]}" for name in sorted(priorities)) + f". Cavab gözləyən: {len(blocked)}.")
+    return len(missing)
 
 
 def check_history(old_path, new_path):
@@ -565,6 +615,9 @@ def main():
     history = commands.add_parser("davam", help="iki hesabatı müqayisə et: itən və nömrəsi dəyişən problemlər")
     history.add_argument("evvelki")
     history.add_argument("yeni")
+    matrix = commands.add_parser("matris", help="test case cədvəlindən əhatə matrisi və saylar")
+    matrix.add_argument("file")
+    matrix.add_argument("--telebler", default="", help="məsələn T-01..T-07, əhatə olunmayanı göstərmək üçün")
     args = parser.parse_args()
     if args.command == "siyahi":
         sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr), args.excel))
@@ -572,6 +625,10 @@ def main():
         problems = check_counts(args.csv, args.tolerans)
     elif args.command == "cem":
         problems = check_sum(args.csv, args.sutun, args.hedef, args.tolerans)
+    elif args.command == "matris":
+        problems = make_matrix(args.file, args.telebler)
+        print(f"Əhatə olunmayan tələb: {problems}")
+        sys.exit(1 if problems else 0)
     elif args.command == "davam":
         problems = check_history(args.evvelki, args.yeni)
     elif args.command == "lint":
@@ -580,6 +637,7 @@ def main():
         problems = check_links(args.file, args.token_env, max(args.fasile, 0.1))
     elif args.command == "junit":
         problems = check_junit(args.paths)
+        sys.exit(1 if problems else 0)
     elif args.command == "ehate":
         problems = check_coverage(args.csv, args.cedvel)
     else:

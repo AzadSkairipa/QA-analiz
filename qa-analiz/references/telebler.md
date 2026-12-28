@@ -42,7 +42,7 @@ Söz özü xəta deyil. İki nəfər onu fərqli hazırlaya və ya yoxlaya bilə
 | ID | Tələb | Problem | Növ | Təsir | Təklif və ya sual |
 |---|---|---|---|---|---|
 
-Təsir (High/Medium/Low): aydınlaşdırılmasa, səhv işlənmə ehtimalı və nəticəsi.
+Təsir (High/Medium/Low): aydınlaşdırılmasa, səhv işlənmə ehtimalı və nəticəsi. Bu, severity deyil, Critical işlənmir. Sənəddə maddələr nömrəlidirsə, həmin nömrələrə uyğunlaşdır (1-ci maddə → T-01).
 
 **Risklər** - şərt → nəticə → kimə təsir edir, azaltma yolu.
 

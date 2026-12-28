@@ -196,6 +196,30 @@ class CommandLine(Files):
         self.assertIn('Target="https://example.com/a_(b)?x=1&amp;y=2"', links)
         self.assertEqual(body.count("<w:hyperlink"), links.count("/hyperlink"))
 
+    def test_tables_stay_together(self):
+        body, _ = self.document("Giriş cümləsi:\n\n| ID | Say |\n|---|---|\n| BUG-01 | 12 480 |\n\n- bənd\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+        self.assertEqual(body.count("<w:keepNext/>"), 2 + 4)  # iki giriş sətri, dörd başlıq xanası
+        self.assertIn('<w:pStyle w:val="ListParagraph"/><w:keepNext/><w:numPr>', body)
+        self.assertIn("12\u00a0480", body)
+
+    def test_matrix(self):
+        path = self.write("m.md", "| ID | Tələb | Addım | Gözlənilən nəticə | Priority |\n|---|---|---|---|---|\n"
+                                  "| TC-01 | T-01, 03 | a | b | P0 |\n| TC-02 | T-03 – T-04 | a | Dəqiqləşdirilməlidir (S-02) | P1 |\n")
+        code, text = self.call("yoxla.py", "matris", path, "--telebler", "T-01..T-05")
+        self.assertEqual(code, 1)
+        for line in ("| T-01 | TC-01 |", "| T-03 | TC-01, TC-02 |", "| T-04 | TC-02 |", "| T-02 | Əhatə olunmayıb", "| T-05 | Əhatə olunmayıb",
+                     "| S-02 | TC-02 |", "Test case: 2, P0: 1, P1: 1. Cavab gözləyən: 1."):
+            self.assertIn(line, text)
+        self.assertEqual(self.call("yoxla.py", "matris", path, "--telebler", "T-01, T-03")[0], 0)
+
+    def test_junit_counts_groups(self):
+        path = os.path.join(ROOT, "qa-analiz", "evals", "ci-release-qerari", "files", "junit.xml")
+        code, text = self.call("yoxla.py", "junit", path)
+        self.assertEqual(code, 1)
+        self.assertIn("yıxıldı 5", text)
+        self.assertIn("Yıxılma qrupu: 3", text)
+        self.assertNotIn("Problem sayı", text)
+
     def test_missing_files_give_a_message(self):
         missing = os.path.join(self.folder, "yox", "ə.csv")
         for args in (["ehate", missing], ["say", missing], ["link", missing], ["lint", missing], ["junit", missing],

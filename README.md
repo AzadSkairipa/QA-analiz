@@ -6,7 +6,7 @@
 
 ## Azərbaycanca
 
-Claude üçün peşəkar QA analiz skill-i. İstənilən sayt, tətbiq və API üçün işləyir, nəticəni sorğunun dilində Word hesabatı kimi verir.
+Claude üçün peşəkar QA analiz skill-i. İstənilən sayt, tətbiq və API üçün işləyir, kiçik suala qısa cavab, böyük işə Word hesabatı verir, sorğunun dilində.
 
 **Nə edir**
 
@@ -55,7 +55,7 @@ Skill canlı mühitdə dəyişiklikdən, göndərişdən və silmədən əvvəl 
 | Yer | Nədir |
 |---|---|
 | `qa-analiz/SKILL.md` | Əsas qaydalar və rejimlər |
-| `qa-analiz/references/` | Hər rejimin metodu, 147 bəndlik yoxlama kataloqu |
+| `qa-analiz/references/` | Hər rejimin metodu, 149 bəndlik yoxlama kataloqu |
 | `qa-analiz/scripts/yoxla.py` | İcra siyahısı, əhatə, rəqəm, fayl, link, test case, JUnit yoxlaması və iki hesabatın müqayisəsi (testləri: `tests/`) |
 | `qa-analiz/scripts/md_to_docx.py` | Word hesabatı |
 | `qa-analiz/evals/` | Skill-in öz sınaq nümunələri |
@@ -75,7 +75,7 @@ Skill-in müəllifi [Azad Musayevdir](https://github.com/AzadSkairipa). [MIT](LI
 
 ## English
 
-A professional QA analysis skill for Claude. It works on any website, app or API and writes an evidence-based Word report in the language you ask in. The instructions are written in Azerbaijani; Claude follows them in any language.
+A professional QA analysis skill for Claude. It works on any website, app or API and gives a short answer to a small question and an evidence-based Word report for a larger job, in the language you ask in. The instructions are written in Azerbaijani; Claude follows them in any language.
 
 **What it does:** requirements review, test case design, deep exploratory checks along 12 axes ("works for me, but for someone else?", "works now, but months later?"), bug and customer complaint analysis, number reconciliation, API and AI feature checks, risk scoring, retest and regression scope, test run analysis and release recommendations.
 

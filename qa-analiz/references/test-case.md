@@ -22,7 +22,7 @@ Sonra `yoxlama-kataloqu.md`-dən uyğun bölmələri götür və tələbin yazma
 - Başqa testin nəticəsindən asılı deyil.
 - Test məlumatı konkretdir: "yanlış email" yox, `user@`.
 - Gözlənilən nəticə müşahidə olunandır: "düzgün işləyir" yox, görünən mətn, status və ya yazılan məlumat.
-- Gözlənilən nəticə tələbdə yoxdursa, "Dəqiqləşdirilməlidir (S-01)" yaz və açıq suala bağla.
+- Gözlənilən nəticə tələbdə yoxdursa, "Dəqiqləşdirilməlidir (S-01). Təklif: …" yaz və açıq suala bağla. Təklif tələb kimi görünməməlidir.
 
 Eyni riski təkrar yoxlayan halları birləşdir. Say hədəf deyil, əhatə hədəfdir.
 
@@ -39,6 +39,6 @@ Eyni riski təkrar yoxlayan halları birləşdir. Say hədəf deyil, əhatə hə
 
 Növ: pozitiv, neqativ, sərhəd, təhlükəsizlik və s. Addımları xanada `1. ...<br>2. ...` kimi yaz.
 
-**Əhatə matrisi** - hər tələb və onu yoxlayan test case ID-ləri. Əhatə olunmayan tələbi gizlətmə, səbəbini yaz.
+**Əhatə matrisi** (`yoxla.py matris` hazırlayır) - hər tələb və onu yoxlayan test case ID-ləri. Əhatə olunmayan tələbi gizlətmə, səbəbini yaz.
 
 **Smoke dəsti** - hər build-də işlədiləcək ən kiçik dəst.

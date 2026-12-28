@@ -23,7 +23,7 @@ Hamısını birdən soruşma, təkrar üçün ən vacib 3–4 sualı ver. Parol,
 1. Təkrar kartını yaz. Boş sətir növbəti sualdır.
 2. Eyni şərtlə təkrarla. Müştərinin hesabı köhnədirsə, təzə hesab sayılmır.
 3. Bir şeyi dəyiş, işləyən və işləməyən hal arasındakı fərqi tap.
-4. Nəticə: **Təkrarlandı** / **Təkrarlanmadı** (hansı şərtlərdə) / **Məlumat çatmır**. "Təkrarlanmadı" şikayəti bağlamır.
+4. Nəticə: **Təkrarlandı** / **Loqla sübut olunub** (təkrarlanmayıb, amma sistemin öz qeydi səbəbi deyir) / **Təkrarlanmadı** (hansı şərtlərdə) / **Məlumat çatmır**. "Təkrarlanmadı" şikayəti bağlamır.
 5. Eyni növ boşluğu qonşu funksiyalarda axtar.
 6. Cavab hazırla: nə baş verib, indi nə etmək olar, nə vaxt xəbər veriləcək. Komanda təsdiqləmədən tarix vəd etmə.
 
@@ -45,7 +45,7 @@ Loq və ya qayıdan məktub varsa, serverin cavabı səbəbi deyir:
 | Cavab | Mənası | Kim düzəldir |
 |---|---|---|
 | 5.1.1, "user unknown" | Alıcının ünvanı yoxdur | Müştəri ünvanı dəqiqləşdirir |
-| 5.7.x, "unauthenticated", "DMARC", "SPF" | Göndərən domen təsdiqlənmir | Domen və poçt ayarı |
+| 5.7.x, "unauthenticated", "DMARC", "SPF" | Göndərən domen təsdiqlənmir | Tətbiq istifadəçinin ünvanı adından göndərirsə: göndərən sistemin öz domeni olsun, istifadəçi "Reply-To"-da. Öz domenidirsə: SPF və DKIM. Müştəridən DMARC-ı zəiflətməyi istəmə |
 | "not verified", "sandbox" | Xidmət yalnız təsdiqlənmiş ünvana göndərir | Poçt xidmətinin ayarı |
 | "suppressed", "unsubscribed" | Əvvəl qayıdıb və ya imtina edib | Siyahıya bax, imtinanı pozma |
 | 4.x.x, "try again", "greylisted" | Müvəqqəti rədd | Təkrar cəhd olurmu? |
@@ -58,3 +58,7 @@ Loq və ya qayıdan məktub varsa, serverin cavabı səbəbi deyir:
 **"Bəzən işləmir".** Saat, yük, ikiqat klik, sessiyanın yaşı, server fərqi, keş, xarici servis. Ən azı 10 cəhd et və hər birinin vaxtını yaz.
 
 **"Data itib".** Dərhal Critical say. Yeni əməliyyat etmə, vaxtı və son addımları yaz, loq və ehtiyat nüsxə üçün komandaya bildir.
+
+## Hesabat bölmələri
+
+Şikayət adətən qısa işdir: səbəb, sübut, müştəriyə mətn, komandaya tapşırıq, yoxlanmayan hissə. **Müştəriyə göndəriləcək mətn həmişə çat cavabında olur,** hesabat yazılsa da. Mətndə vəd edilən iş hələ başlamayıbsa, bunu istifadəçiyə xatırlat.

@@ -1,6 +1,6 @@
 # Hesabat şablonu
 
-Boş bölməni çıxar, başlıqları sorğunun dilinə çevir. Oxuyan ilk abzasdan vəziyyəti anlamalıdır.
+Yalnız tam həcmli iş üçündür (`SKILL.md`, bölmə 1). Boş bölməni çıxar, başlıqları sorğunun dilinə çevir. **Eyni məlumat bir yerdə yazılır:** rejimin öz cədvəli problemi göstərirsə, "Problemlər" cədvəlini təkrarlama. Oxuyan ilk abzasdan vəziyyəti anlamalıdır.
 
 ```markdown
 # QA analiz: <mövzu>
@@ -9,11 +9,7 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 ## Xülasə
 <2–3 cümlə: vəziyyət və niyə. Sonra ən vacib 1–3 problem.>
 
-| Göstərici | Say |
-|---|---|
-| Bənd (keçdi / keçmədi / qismən / yoxlanmayıb / aid deyil) | |
-| Problem (Critical / High / Medium / Low) | |
-| Yoxlanmayan P0 | |
+<Xülasə cədvəli: aşağıdan rejimə uyğun olanı.>
 
 ## Əhatə
 <Nə yoxlandı, nə yoxlanmadı və niyə.>
@@ -50,6 +46,18 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 ## Test datası
 <Yaradılan, silinən, qalan.>
 ```
+
+**Xülasə cədvəli rejimə görə**
+
+| Rejim | Göstəricilər |
+|---|---|
+| Məhsulun yoxlanması | Bənd (keçdi / keçmədi / qismən / yoxlanmayıb / aid deyil), problem (Critical / High / Medium / Low), yoxlanmayan P0 |
+| Tələblər və test case | Tapıntı (High / Medium / Low), açıq sual, test case (P0 / P1 / P2), cavab gözləyən test case |
+| Rəqəmlər | Tutuşdurma (uyğun / uyğun deyil / yoxlanmayıb), problem |
+| Test nəticələri | Test (keçdi / yıxıldı / ötürüldü), yıxılma qrupu, yoxlanmayan əsas axın |
+| Bug və şikayət | Cədvəl lazım deyil |
+
+**Tam kart** yalnız işləyən məhsuldakı Critical və High problem üçündür. Tələb tapıntısına (`F-01`) kart yazılmır, orada təkrarlama addımı yoxdur.
 
 **Yoxlama:** göndərməzdən əvvəl sayları cədvəldən yenidən say, hər ID-nin bir dəfə işləndiyinə, hər iddianın sübutuna və məxfi məlumatın gizləndiyinə bax.
 
