@@ -28,6 +28,8 @@ Claude üçün peşəkar QA analiz skill-i. İstənilən sayt, tətbiq və API �
 
 Skriptlər üçün Python 3.8+ lazımdır, əlavə paket tələb olunmur.
 
+**İstəyə bağlı:** lokal və ya test mühitini brauzer skripti ilə yoxlamaq üçün Anthropic-in [webapp-testing](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) skill-ini də quraşdırın. Onsuz da hər şey işləyir.
+
 ### İstifadə
 
 Adi sözlə yazın və materialı əlavə edin:
@@ -79,7 +81,7 @@ A professional QA analysis skill for Claude. It works on any website, app or API
 
 **What it does not do:** fix code, write automated tests, run load tests or penetration tests, or promise that no bugs remain.
 
-**Install:** upload [`qa-analiz.skill`](qa-analiz.skill) where you manage your skills in the Claude app, or copy the `qa-analiz` folder into `~/.claude/skills/` for Claude Code. The scripts need Python 3.8+ and no extra packages.
+**Install:** upload [`qa-analiz.skill`](qa-analiz.skill) where you manage your skills in the Claude app, or copy the `qa-analiz` folder into `~/.claude/skills/` for Claude Code. The scripts need Python 3.8+ and no extra packages. Optionally add Anthropic's [webapp-testing](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) skill for repeatable browser checks on local or staging sites.
 
 **Use:** describe the task and attach the material, for example:
 

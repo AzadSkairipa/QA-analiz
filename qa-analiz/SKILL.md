@@ -103,6 +103,8 @@ python <skill-qovluğu>/scripts/yoxla.py lint hesabat.md         # qeyri-müəyy
 
 Status: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
 
+**Brauzer yoxlaması.** Lokal və ya test mühitində eyni yoxlama təkrarlanacaqsa (bir neçə ekran ölçüsü, regression, konsol xətası) və `webapp-testing` skill-i varsa, brauzer addımlarını onunla işlət. Nəyi yoxlamaq və nəticə bu skill-dən gəlir. Yoxdursa, mövcud brauzer alətləri və ya əl ilə davam et. Qaydalar `sessiya.md`, bölmə 4-dədir.
+
 Kataloq başlanğıcdır. Məhsula aid olmayan bəndi "aid deyil" yaz, məhsulun öz hallarını əlavə et. Siyahı yalnız ağlımıza gələni tapır, ona görə vaxtın üçdə birini sərbəst axtarışa saxla.
 
 ## 6. Hesabat

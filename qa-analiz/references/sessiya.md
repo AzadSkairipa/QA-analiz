@@ -59,3 +59,21 @@ Böyük yoxlama bir oturuşa sığmır. Hər sessiyanın bir mövzusu, 60–90 d
 Yoxlamanı istifadəçiyə gedəcək **son versiyada** et, əvvəl keşi təmizlə. Ən çox səssiz sınanlar: saylar və cəmlər, boş vəziyyət, icazələr, dar ekran, yüklənmə və xəta halları, sürət.
 
 Kod varsa, dəyişən faylları (`git diff --stat`) funksiyalara bağla və seçimi əsaslandır. Nəyi buraxdığını da yaz.
+
+## 4. Təkrarlanan yoxlamanı brauzer skripti ilə
+
+`webapp-testing` (Anthropic) skill-i Playwright ilə səhifəni açır, basır, ekran şəkli çəkir və konsolu oxuyur.
+
+| Uyğundur | Uyğun deyil |
+|---|---|
+| Lokal layihə, test mühiti | Canlı sistemdə data yaradan addım |
+| Girişsiz səhifələr: ölçülər, sınıq şəkil, konsol | İstifadəçinin şəxsi hesabı: skript onun açıq sessiyasını görmür |
+| Hər yenilənmədən sonra eyni axın | Bir dəfəlik baxış, zövq və rahatlıq qiyməti |
+
+- **Parolu skriptə yazma.** Test hesabını mühit dəyişənindən oxu, sessiya faylını paylaşma və repoya qoyma.
+- **Brauzer açılmırsa,** kompüterdəki Chrome-u işlət: `p.chromium.launch(channel="chrome")`. Yenisini endirmək üçün icazə al.
+- **Gözləmə:** sabit saniyə yox, görünən element. Həddi qısa qoy (`set_default_timeout(5000)`), yoxsa bir səhv hər şeyi dayandırır. Canlı yenilənən səhifədə `networkidle` heç vaxt gəlməyə bilər, konkret elementi gözlə.
+- **Element tapılmırsa,** əvvəl ekran şəklinə bax. Səbəb skript də ola bilər, məhsul da: pozulmuş hərf, başqa dil, örtülmüş düymə. Yoxlamadan "bug" yazma.
+- **Hər addımda nəticəni yoxla.** Skriptin səhvsiz bitməsi "keçdi" demək deyil.
+- **Server qalmasın.** Windows-da `with_server.py` "stopped" yazsa da, server prosesi qala və növbəti yoxlamada köhnə və ya boş cavab verə bilər. Serveri ayrıca başlat və özün dayandır, sonda portun boş olduğuna bax. Yalnız özün başlatdığın prosesi dayandır.
+- Sübut kimi ekran şəkli və konsol mətnini saxla, nəticəni icra siyahısına yaz.

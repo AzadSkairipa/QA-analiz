@@ -11,6 +11,10 @@ Bu skill öz təcrübəmizə, peşəkar QA metodlarına və açıq repolara əsa
 | [leonardopadilha/skill-exploratory-software-test](https://github.com/leonardopadilha/skill-exploratory-software-test) | Xətanı tanıma meyarları, məhsulun xəritəsi, səbəbin ayrılması, müasir veb tətbiqlər |
 | [alexpalexpinne/qa-toolkit](https://github.com/alexpalexpinne/qa-toolkit) | Tələblərdə qeyri-müəyyən sözlər, yanıldıcı hesabat nümunələri, təhlükəsiz test məlumatı |
 
+## Birlikdə işləyən alət
+
+- [webapp-testing](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) (Anthropic, Apache 2.0): lokal veb tətbiqin brauzerdə yoxlanması. Kodu bu skill-ə daxil deyil, ayrıca quraşdırılır və məcburi deyil.
+
 ## Metodlar
 
 - James Bach: Heuristic Test Strategy Model (məhsul elementləri)
