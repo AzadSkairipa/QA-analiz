@@ -9,26 +9,32 @@ from xml.sax.saxutils import escape
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-INLINE = re.compile(r"(`[^`]+`|\*\*.+?\*\*)")
+LINK = r"\[[^\]\[]+\]\([^()\s]+(?:\([^()\s]*\)[^()\s]*)*\)"
+INLINE = re.compile(r"(`[^`]+`|" + LINK + r"|\*\*.+?\*\*|~~.+?~~|(?<![\w*\\])\*(?=[^\s*])[^*]*[^\s*\\]\*(?![\w*])"
+                    r"|(?<![\w*\\])\*[^\s*]\*(?![\w*]))")
+LINKS = []
 BULLET = re.compile(r"^(\s*)[-*]\s+(.*)$")
 NUMBER = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
-HEADING = re.compile(r"^(#{1,4})\s+(.*?)\s*#*$")
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
+QUOTE = re.compile(r"^\s{0,3}>\s?(.*)$")
 SEPARATOR = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 SEVERITY = {"critical": "F4B6B6", "high": "F9D5B0", "medium": "FFF0B8", "low": "DCEBD5"}
 
 
-def run(text, bold=False, code=False):
+def run(text, bold=False, code=False, extra=""):
     # XML 1.0 forbids most control characters, and logs often contain them.
     text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text)
+    if not code:
+        text = re.sub(r"\\([*_`~\[\]>#])", r"\1", text)
     if not text:
         return ""
     props = '<w:rStyle w:val="CodeChar"/>' if code else ""
-    props += "<w:b/>" if bold else ""
+    props += ("<w:b/>" if bold else "") + extra
     props = f"<w:rPr>{props}</w:rPr>" if props else ""
     return f'<w:r>{props}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
 
 
-def inline(text, bold=False):
+def inline(text, bold=False, extra=""):
     out = []
     for i, line in enumerate(re.split(r"<br\s*/?>", text)):
         if i:
@@ -36,11 +42,31 @@ def inline(text, bold=False):
         for part in INLINE.split(line):
             if len(part) > 2 and part[0] == part[-1] == "`":
                 out.append(run(part[1:-1], bold, True))
+            elif re.fullmatch(LINK, part):
+                out.append(link(part, bold, extra))
             elif len(part) > 4 and part.startswith("**") and part.endswith("**"):
-                out.append(inline(part[2:-2], True))
+                out.append(inline(part[2:-2], True, extra))
+            elif len(part) > 4 and part.startswith("~~") and part.endswith("~~"):
+                out.append(inline(part[2:-2], bold, extra + "<w:strike/>"))
+            elif len(part) > 2 and part[0] == part[-1] == "*" and INLINE.fullmatch(part):
+                out.append(inline(part[1:-1], bold, "<w:i/>" + extra))
             else:
-                out.append(run(part, bold))
+                out.append(run(part, bold, extra=extra))
     return "".join(out)
+
+
+def link(part, bold, extra):
+    label, target = part[1:-1].split("](", 1)
+    if not re.match(r"(https?://|mailto:)", target, re.IGNORECASE):
+        return run(label, bold, extra=extra)  # fayl və bölmə linki Word-də işləmir
+    LINKS.append(target)
+    look = extra + '<w:color w:val="0563C1"/><w:u w:val="single"/>'
+    return f'<w:hyperlink r:id="rLink{len(LINKS)}">{run(label.strip("`"), bold, extra=look)}</w:hyperlink>'
+
+
+def plain(text):
+    text = re.sub(r"\[([^\]\[]+)\]\([^)\s]+\)", r"\1", text)
+    return re.sub(r"[`*]|~~", "", text)
 
 
 def para(content, style=None, extra=""):
@@ -63,7 +89,7 @@ def widths(rows, total):
     count = len(rows[0])
     need, floor = [], []
     for c in range(count):
-        cells = [re.sub(r"[`*]", "", r[c]) for r in rows]
+        cells = [plain(r[c]) for r in rows]
         lines = [s for cell in cells for s in re.split(r"<br\s*/?>", cell)]
         words = [w for s in lines for w in s.split()]
         floor.append(min(max([len(w) for w in words] or [1]), 18) * 115 + 220)
@@ -122,9 +148,15 @@ def convert(text, total):
             body.append(table(rows, total))
             in_numbers = False
             continue
+        quote = QUOTE.match(line)
+        if quote:
+            if quote[1].strip():
+                body.append(para(inline(quote[1].strip()), "Quote"))
+            i += 1
+            continue
         heading, bullet, number = HEADING.match(line), BULLET.match(line), NUMBER.match(line)
         if heading:
-            body.append(para(inline(heading[2]), f"Heading{len(heading[1])}"))
+            body.append(para(inline(heading[2]), f"Heading{min(len(heading[1]), 4)}"))
             in_numbers = False
         elif re.match(r"^\s*([-*_])(\s*\1){2,}\s*$", line):
             in_numbers = False
@@ -137,7 +169,8 @@ def convert(text, total):
             elif bullet and level == 0:
                 in_numbers = False
             num_id = numbered + 1 if number else 1
-            body.append(para(inline(match[2]), "ListParagraph",
+            item = re.sub(r"^\[([ xX])\]\s+", lambda box: "\u2610 " if box[1] == " " else "\u2611 ", match[2])
+            body.append(para(inline(item), "ListParagraph",
                              f'<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{num_id}"/></w:numPr>'))
         else:
             body.append(para(inline(line.strip())))
@@ -170,6 +203,8 @@ def styles(lang):
                          f'<w:b/><w:color w:val="1F3A5F"/><w:sz w:val="{size}"/><w:szCs w:val="{size}"/>'))
     out += [
         style("ListParagraph", "List Paragraph", '<w:spacing w:after="60"/>'),
+        style("Quote", "Quote", '<w:pBdr><w:left w:val="single" w:sz="18" w:space="10" w:color="B8C2CC"/></w:pBdr>'
+              '<w:spacing w:after="60"/><w:ind w:left="360"/>', '<w:color w:val="404040"/>'),
         style("TableText", "Table Text", '<w:spacing w:before="30" w:after="30" w:line="240" w:lineRule="auto"/>',
               '<w:sz w:val="18"/><w:szCs w:val="18"/>'),
         style("CodeBlock", "Code Block", '<w:shd w:val="clear" w:color="auto" w:fill="F3F4F6"/>'
@@ -206,13 +241,21 @@ def main():
     parser.add_argument("output")
     parser.add_argument("--landscape", action="store_true")
     parser.add_argument("--lang", default="en-US")
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     args = parser.parse_args()
     if not args.output.lower().endswith(".docx"):
         parser.error("output must end in .docx")
-    with open(args.source, encoding="utf-8-sig") as handle:
-        text = handle.read()
+    try:
+        with open(args.source, encoding="utf-8-sig") as handle:
+            text = handle.read()
+    except UnicodeDecodeError:
+        sys.exit(f"Xəta: {args.source} UTF-8 deyil")
+    except OSError as error:
+        sys.exit(f"Xəta: {args.source} açılmır: {error.strerror}")
     if not text.strip():
-        sys.exit("error: the source file is empty")
+        sys.exit("Xəta: mənbə faylı boşdur")
+    LINKS.clear()
 
     width, height, margin = 11906, 16838, 1080
     orient = ""
@@ -240,14 +283,21 @@ def main():
         "word/_rels/document.xml.rels": f'{HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             + "".join(f'<Relationship Id="rId{i}" Type="{R}/{t}" Target="{f}.xml"/>' for i, (t, f) in
                       enumerate((("styles", "styles"), ("numbering", "numbering"), ("footer", "footer1")), 1))
+            + "".join(f'<Relationship Id="rLink{i}" Type="{R}/hyperlink" Target="{escape(target, {chr(34): "&quot;"})}" TargetMode="External"/>'
+                      for i, target in enumerate(LINKS, 1))
             + "</Relationships>",
         "word/document.xml": document, "word/styles.xml": styles(args.lang),
         "word/numbering.xml": numbering(count), "word/footer1.xml": footer,
     }
-    with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name, content in parts.items():
-            archive.writestr(name, content)
-    print(f"Saved: {args.output}")
+    try:
+        with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, content in parts.items():
+                archive.writestr(name, content)
+    except PermissionError:
+        sys.exit(f"Xəta: {args.output} yazılmır. Fayl Word-də açıqdırsa, bağla")
+    except OSError as error:
+        sys.exit(f"Xəta: {args.output} yazılmır: {error.strerror}")
+    print(f"Yazıldı: {args.output}")
 
 
 if __name__ == "__main__":

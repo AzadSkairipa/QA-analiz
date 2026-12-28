@@ -107,7 +107,7 @@ python <skill-qovluğu>/scripts/yoxla.py lint hesabat.md         # qeyri-müəyy
 python <skill-qovluğu>/scripts/yoxla.py davam evvelki.docx yeni.docx   # itən və nömrəsi dəyişən problem
 ```
 
-Status CSV-də: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. **Hesabatda** düzgün yaz: Keçdi, Keçmədi, Qismən, Yoxlanmayıb, Aid deyil (başqa dildə tərcüməsi). Cədvəli əl ilə köçürmə: `yoxla.py ehate icra.csv --cedvel cedvel.md` onu hazır verir. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
+Status CSV-də: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. **Hesabatda** düzgün yaz: Keçdi, Keçmədi, Qismən, Yoxlanmayıb, Aid deyil (başqa dildə tərcüməsi). Cədvəli əl ilə köçürmə: `yoxla.py ehate icra.csv --cedvel cedvel.md` onu hazır verir. Siyahını istifadəçi Excel-də dolduracaqsa, `siyahi` əmrinə `--excel` əlavə et, geri "CSV UTF-8" kimi saxlasın. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
 
 **Brauzer yoxlaması.** Lokal və ya test mühitində eyni yoxlama təkrarlanacaqsa (bir neçə ekran ölçüsü, regression, konsol xətası) və `webapp-testing` skill-i varsa, brauzer addımlarını onunla işlət. Nəyi yoxlamaq və nəticə bu skill-dən gəlir. Yoxdursa, mövcud brauzer alətləri və ya əl ilə davam et. Qaydalar `sessiya.md`, bölmə 4-dədir.
 
@@ -121,7 +121,7 @@ Kataloq başlanğıcdır. Məhsula aid olmayan bəndi "aid deyil" yaz, məhsulun
 python <skill-qovluğu>/scripts/md_to_docx.py hesabat.md QA-<mövzu>.docx --lang az-Latn-AZ
 ```
 
-`--lang` hesabatın dilidir (`en-US`, `ru-RU`). 5 və daha çox sütunlu cədvəl varsa, `--landscape` əlavə et. Dəstəklənir: başlıq, abzas, `**qalın**`, `` `kod` ``, siyahı, cədvəl, kod bloku. Xanada yeni sətir `<br>`, `|` simvolu `\|` yazılır. Skriptlər yalnız Python 3.8+ tələb edir. Python yoxdursa, docx skill-indən istifadə et və ya Markdown ver. İstifadəçi başqa format istəyibsə, onu ver.
+`--lang` hesabatın dilidir (`en-US`, `ru-RU`). 5 və daha çox sütunlu cədvəl varsa, `--landscape` əlavə et. Dəstəklənir: başlıq, abzas, `**qalın**`, `*kursiv*`, `` `kod` ``, link, sitat (`>`), siyahı, cədvəl, kod bloku. Xanada yeni sətir `<br>`, `|` simvolu `\|` yazılır. Skriptlər yalnız Python 3.8+ tələb edir. Python yoxdursa, docx skill-indən istifadə et və ya Markdown ver. İstifadəçi başqa format istəyibsə, onu ver.
 
 Çatda yalnız əsas nəticəni, cavab gözləyən sualları və yoxlanmayan hissəni yaz.
 

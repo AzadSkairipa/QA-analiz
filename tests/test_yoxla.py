@@ -3,9 +3,12 @@ import contextlib
 import importlib.util
 import io
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
@@ -162,6 +165,68 @@ class Reports(Files):
 
     def test_catalogue_is_clean(self):
         self.assertEqual(run(yoxla.check_cases, yoxla.CASES)[0], 0)
+
+
+class CommandLine(Files):
+    """Skriptlər adi Windows konsolunda, UTF-8 rejimi olmadan."""
+
+    def call(self, script, *args):
+        env = {key: value for key, value in os.environ.items() if key not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+        env["PYTHONIOENCODING"] = "cp1252"
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "qa-analiz", "scripts", script), *args],
+                              capture_output=True, env=env, timeout=30)
+        text = (done.stdout + done.stderr).decode("utf-8")
+        self.assertNotIn("Traceback", text)
+        return done.returncode, text
+
+    def document(self, text):
+        output = os.path.join(self.folder, "hesabatı-ə.docx")
+        code, message = self.call("md_to_docx.py", self.write("h.md", text), output)
+        self.assertEqual(code, 0, message)
+        with zipfile.ZipFile(output) as archive:
+            return archive.read("word/document.xml").decode(), archive.read("word/_rels/document.xml.rels").decode()
+
+    def test_markdown_marks_do_not_leak(self):
+        body, links = self.document("> Sitat *vacib*\n\n[Sayt](https://example.com/a_(b)?x=1&y=2) və **[qalın](https://example.com)** "
+                                    "2*3*4 ~~köhnə~~ \\*ulduz\\* `a*b*c`\n\n##### Beş\n- [ ] iş\n- [x] hazır\n")
+        for mark in ("&gt; ", "](", "~~", "#####", "[ ]", "[x]", "*vacib*", "\\*"):
+            self.assertNotIn(mark, body)
+        for text in ("2*3*4", "*ulduz*", "a*b*c", "\u2610 iş", "\u2611 hazır", 'w:val="Quote"', "<w:i/>", "<w:strike/>"):
+            self.assertIn(text, body)
+        self.assertIn('Target="https://example.com/a_(b)?x=1&amp;y=2"', links)
+        self.assertEqual(body.count("<w:hyperlink"), links.count("/hyperlink"))
+
+    def test_missing_files_give_a_message(self):
+        missing = os.path.join(self.folder, "yox", "ə.csv")
+        for args in (["ehate", missing], ["say", missing], ["link", missing], ["lint", missing], ["junit", missing],
+                     ["cem", missing, "--sutun", "a"], ["davam", missing, missing], ["siyahi", "-o", missing]):
+            code, text = self.call("yoxla.py", *args)
+            self.assertEqual(code, 1, args)
+            self.assertIn("Xəta", text)
+        self.assertEqual(self.call("md_to_docx.py", missing, missing + ".docx")[0], 1)
+
+    def test_module_names_are_forgiving(self):
+        for number, name in enumerate(("gir", "GİR", " Gir ")):
+            code, text = self.call("yoxla.py", "siyahi", "--modul", name, "--pr", "p0", "-o", os.path.join(self.folder, f"{number}.csv"))
+            self.assertEqual(code, 0, text)
+
+    def test_excel_files(self):
+        plan = os.path.join(self.folder, "e.csv")
+        self.assertEqual(self.call("yoxla.py", "siyahi", "--modul", "GIR", "--excel", "-o", plan)[0], 0)
+        self.assertIn("status boşdur", self.call("yoxla.py", "ehate", plan)[1])
+        row = "id\tpr\tstatus\tsubut\tproblem_id\nTC-GIR-01\tP0\tKeçdi\tşəkil\t\n"
+        for name, encoding, expected in (("u.csv", "utf-16", 0), ("a.csv", "cp1254", 1)):
+            path = os.path.join(self.folder, name)
+            with open(path, "w", encoding=encoding) as handle:
+                handle.write(row if encoding == "utf-16" else row.replace("ə", "e"))
+            code, text = self.call("yoxla.py", "ehate", path)
+            self.assertEqual(code, expected, text)
+
+    def test_lint_reads_word(self):
+        self.document("| ID | Addım | Gözlənilən nəticə |\n|---|---|---|\n| TC-1 | a | Düzgün işləyir |\n")
+        code, text = self.call("yoxla.py", "lint", os.path.join(self.folder, "hesabatı-ə.docx"))
+        self.assertEqual(code, 1)
+        self.assertIn("yoxlanıla bilmir", text)
 
 
 if __name__ == "__main__":

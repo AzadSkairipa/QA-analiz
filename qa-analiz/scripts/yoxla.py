@@ -5,6 +5,7 @@ import csv
 import difflib
 import hashlib
 import http.client
+import io
 import os
 import re
 import socket
@@ -19,6 +20,8 @@ from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 LIMITS = {1000, 5000, 10000, 50000, 100000}
 CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "yoxlama-kataloqu.md")
+SAME_TYPE = {("csv", "mətn/csv"), ("txt", "mətn/csv"), ("md", "mətn/csv"), ("jpeg", "jpg"),
+             ("doc", "köhnə office"), ("xls", "köhnə office"), ("ppt", "köhnə office")}
 LABELS = {"kecdi": "Keçdi", "kecmedi": "Keçmədi", "qismen": "Qismən", "yoxlanmayib": "Yoxlanmayıb", "aid deyil": "Aid deyil"}
 STATUSES = ("kecdi", "kecmedi", "qismen", "yoxlanmayib", "aid deyil")
 ALIASES = {"pass": "kecdi", "passed": "kecdi", "fail": "kecmedi", "failed": "kecmedi",
@@ -26,15 +29,40 @@ ALIASES = {"pass": "kecdi", "passed": "kecdi", "fail": "kecmedi", "failed": "kec
 FIELDS = ["id", "pr", "icaze", "test", "addim", "gozlenilen", "status", "subut", "problem_id"]
 
 
+def read_text(path):
+    """UTF-8 və ya Excel-in "Unicode mətn" faylı. Başqa kodlaşdırmada ə itdiyi üçün təxmin edilmir."""
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if data.startswith(b"PK"):
+        sys.exit(f"Xəta: {path} mətn deyil. Excel faylını 'CSV UTF-8' kimi saxla")
+    try:
+        return data.decode("utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
+    except UnicodeDecodeError:
+        sys.exit(f"Xəta: {path} UTF-8 deyil. Excel-də 'CSV UTF-8 (Comma delimited)' kimi yenidən saxla")
+
+
+def read_csv(path):
+    text = read_text(path)
+    header = text.splitlines()[0] if text.strip() else ""
+    return csv.DictReader(io.StringIO(text, newline=""), delimiter=max(",;\t", key=header.count))
+
+
+def fold(text):
+    return text.strip().replace("\u0130", "I").replace("\u0131", "i").upper()
+
+
 def split_list(text):
     return {part.strip() for part in text.split(",") if part.strip()} if text else set()
 
 
-def make_checklist(output, modules, priorities):
+def make_checklist(output, modules, priorities, excel):
     with open(CASES, encoding="utf-8") as handle:
         rows = [[cell.strip() for cell in line.strip().strip("|").split("|")]
                 for line in handle if line.startswith("| TC-")]
     known = {row[0].split("-")[1] for row in rows}
+    names = {fold(name): name for name in known}
+    modules = {names.get(fold(name), name) for name in modules}
+    priorities = {fold(name) for name in priorities}
     if modules - known:
         sys.exit(f"Xəta: belə modul yoxdur: {', '.join(sorted(modules - known))}. Var: {', '.join(sorted(known))}")
     if priorities - {"P0", "P1", "P2"}:
@@ -44,7 +72,7 @@ def make_checklist(output, modules, priorities):
     chosen = [row for row in rows if (not modules or row[0].split("-")[1] in modules)
               and (not priorities or row[1] in priorities)]
     with open(output, "w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, delimiter=";" if excel else ",")
         writer.writerow(FIELDS)
         for row in chosen:
             access = "baxis" if row[2] == "\U0001f50d" else "icaze lazimdir"
@@ -72,15 +100,11 @@ def write_table(rows, output):
 
 
 def check_coverage(path, table):
-    with open(path, encoding="utf-8-sig", newline="") as handle:
-        sample = handle.read(2048)
-        handle.seek(0)
-        header = sample.splitlines()[0] if sample else ""
-        reader = csv.DictReader(handle, delimiter=";" if header.count(";") > header.count(",") else ",")
-        missing = {"id", "pr", "status", "subut", "problem_id"} - set(reader.fieldnames or [])
-        if missing:
-            sys.exit(f"Xəta: sütun çatışmır: {', '.join(sorted(missing))}")
-        rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in reader]
+    reader = read_csv(path)
+    missing = {"id", "pr", "status", "subut", "problem_id"} - set(reader.fieldnames or [])
+    if missing:
+        sys.exit(f"Xəta: sütun çatışmır: {', '.join(sorted(missing))}")
+    rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in reader]
     if not rows:
         sys.exit("Xəta: siyahı boşdur")
     totals, problems, risks, missed = defaultdict(lambda: defaultdict(int)), [], [], []
@@ -132,19 +156,16 @@ def number(text):
 
 def check_counts(path, tolerance):
     groups, problems = defaultdict(list), 0
-    with open(path, encoding="utf-8-sig", newline="") as handle:
-        sample = handle.read(2048)
-        handle.seek(0)
-        reader = csv.DictReader(handle, delimiter=";" if sample.count(";") > sample.count(",") else ",")
-        missing = {"gosterici", "sert", "yer", "deyer"} - set(reader.fieldnames or [])
-        if missing:
-            sys.exit(f"Xəta: sütun çatışmır: {', '.join(sorted(missing))}")
-        for line, row in enumerate(reader, 2):
-            try:
-                value = number(row["deyer"] or "")
-            except ValueError:
-                sys.exit(f"Xəta: {line}-ci sətirdə dəyər ədəd deyil: {row['deyer']!r}")
-            groups[(row["gosterici"].strip(), row["sert"].strip())].append((row["yer"].strip(), value))
+    reader = read_csv(path)
+    missing = {"gosterici", "sert", "yer", "deyer"} - set(reader.fieldnames or [])
+    if missing:
+        sys.exit(f"Xəta: sütun çatışmır: {', '.join(sorted(missing))}")
+    for line, row in enumerate(reader, 2):
+        try:
+            value = number(row["deyer"] or "")
+        except ValueError:
+            sys.exit(f"Xəta: {line}-ci sətirdə dəyər ədəd deyil: {row['deyer']!r}")
+        groups[((row["gosterici"] or "").strip(), (row["sert"] or "").strip())].append(((row["yer"] or "").strip(), value))
     if not groups:
         sys.exit("Xəta: faylda ölçmə yoxdur")
     for (query, period), items in groups.items():
@@ -167,18 +188,14 @@ def check_counts(path, tolerance):
 
 
 def check_sum(path, column, target, tolerance):
-    with open(path, encoding="utf-8-sig", newline="") as handle:
-        header = handle.readline()
-        handle.seek(0)
-        reader = csv.DictReader(handle, delimiter=";" if header.count(";") > header.count(",") else ",")
-        if column not in (reader.fieldnames or []):
-            sys.exit(f"Xəta: '{column}' sütunu yoxdur. Var: {', '.join(reader.fieldnames or [])}")
-        values = []
-        for line, row in enumerate(reader, 2):
-            try:
-                values.append(number(row[column] or ""))
-            except ValueError:
-                sys.exit(f"Xəta: {line}-ci sətirdə dəyər ədəd deyil: {row[column]!r}")
+    reader, values = read_csv(path), []
+    if column not in (reader.fieldnames or []):
+        sys.exit(f"Xəta: '{column}' sütunu yoxdur. Var: {', '.join(reader.fieldnames or [])}")
+    for line, row in enumerate(reader, 2):
+        try:
+            values.append(number(row[column] or ""))
+        except ValueError:
+            sys.exit(f"Xəta: {line}-ci sətirdə dəyər ədəd deyil: {row[column]!r}")
     total = round(sum(values), 6)
     difference = round(total - target, 6)
     good = abs(difference) <= tolerance
@@ -237,6 +254,41 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 LEAKS = re.compile(rb"Traceback \(most recent|SQLSTATE\[|Stack trace:|at [\w.$]+\([\w]+\.java:\d+\)|\"trace\":\s*\[")
 
 
+WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def split_cells(line):
+    line = line.strip()
+    line = line[1:] if line.startswith("|") else line
+    line = line[:-1] if line.endswith("|") and not line.endswith("\\|") else line
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", line)]
+
+
+def read_rows(path):
+    """Hesabatdakı cədvəllər, hər sətir (nömrə, xanalar): .docx və ya .md."""
+    if path.lower().endswith(".docx"):
+        try:
+            with zipfile.ZipFile(path) as archive:
+                root = ElementTree.fromstring(archive.read("word/document.xml"))
+        except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
+            sys.exit(f"Xəta: {path} Word faylı kimi oxunmur: {error}")
+        for table in root.iter(WORD + "tbl"):
+            yield [(number, ["".join(node.text or "" for node in cell.iter(WORD + "t")).strip()
+                             for cell in row.iter(WORD + "tc")]) for number, row in enumerate(table.iter(WORD + "tr"), 1)]
+        return
+    table, fenced = [], False
+    for number, line in enumerate(read_text(path).splitlines() + [""], 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if line.lstrip().startswith("|") and not fenced:
+            cells = split_cells(line)
+            if not all(re.fullmatch(r":?-+:?", cell) for cell in cells):
+                table.append((number, cells))
+        elif table:
+            yield table
+            table = []
+
+
 VAGUE = re.compile(
     r"^(hər şey |hamısı )?(düzgün|normal|yaxşı|problemsiz|lazımi kimi|gözlənildiyi kimi)( şəkildə)?"
     r"( işləyir| işləməlidir| görünür| açılır| olur)?$|^(işləyir|işləməlidir|ok|uğurludur|problem yoxdur|xəta yoxdur)$"
@@ -246,40 +298,31 @@ OPEN_ENDED = re.compile(r"\bvə s\.|\betc\.|\bvə sair", re.IGNORECASE)
 
 
 def check_cases(path):
-    """Markdown cədvəllərində test case keyfiyyəti: gözlənilən nəticə, boş xana, təkrar ID."""
-    problems, seen, total, columns, fenced = [], {}, 0, None, False
-    with open(path, encoding="utf-8-sig") as handle:
-        for line_number, line in enumerate(handle, 1):
-            if line.lstrip().startswith("```"):
-                fenced = not fenced
-            if fenced or not line.lstrip().startswith("|"):
-                columns = None
-                continue
-            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
-            if all(re.fullmatch(r":?-+:?", cell) for cell in cells):
-                continue
-            if columns is None:
-                lowered = [cell.lower() for cell in cells]
-                expected = [i for i, cell in enumerate(lowered) if cell.startswith(("gözlənilən", "expected"))]
-                columns = {"id": lowered.index("id") if "id" in lowered else None,
-                           "expected": expected[0] if expected else None,
-                           "steps": next((i for i, cell in enumerate(lowered) if cell.startswith(("addım", "step"))), None)}
-                continue
-            if columns["expected"] is None or columns["id"] is None or len(cells) <= columns["expected"]:
+    """Test case cədvəllərinin keyfiyyəti: gözlənilən nəticə, boş xana, təkrar ID."""
+    problems, seen, total = [], {}, 0
+    for table in read_rows(path):
+        header = [cell.lower() for cell in table[0][1]]
+        result = next((i for i, cell in enumerate(header) if cell.startswith(("gözlənilən", "expected"))), None)
+        steps = next((i for i, cell in enumerate(header) if cell.startswith(("addım", "step"))), None)
+        if "id" not in header or result is None:
+            continue
+        for number, cells in table[1:]:
+            if len(cells) <= max(result, steps or 0, header.index("id")):
+                problems.append(f"{number}: xana çatışmır")
                 continue
             total += 1
-            name, expected = cells[columns["id"]], cells[columns["expected"]].rstrip(".")
+            name, expected = cells[header.index("id")], cells[result].rstrip(".")
             if name in seen:
-                problems.append(f"{line_number}: {name} təkrardır, ilk dəfə {seen[name]}-ci sətirdə")
-            seen.setdefault(name, line_number)
+                problems.append(f"{number}: {name} təkrardır, ilk dəfə {seen[name]}-ci sətirdə")
+            seen.setdefault(name, number)
             if not expected:
-                problems.append(f"{line_number}: {name} gözlənilən nəticə boşdur")
+                problems.append(f"{number}: {name} gözlənilən nəticə boşdur")
             elif VAGUE.match(expected):
-                problems.append(f"{line_number}: {name} gözlənilən nəticə yoxlanıla bilmir: '{expected}'")
-            if columns["steps"] is not None and not cells[columns["steps"]]:
-                problems.append(f"{line_number}: {name} addım boşdur")
+                problems.append(f"{number}: {name} gözlənilən nəticə yoxlanıla bilmir: '{expected}'")
+            if steps is not None and not cells[steps]:
+                problems.append(f"{number}: {name} addım boşdur")
             if any(OPEN_ENDED.search(cell) for cell in cells):
-                problems.append(f"{line_number}: {name} açıq siyahı ('və s.'), konkret yaz")
+                problems.append(f"{number}: {name} açıq siyahı ('və s.'), konkret yaz")
     if not total:
         sys.exit("Xəta: 'ID' və 'Gözlənilən nəticə' sütunlu cədvəl tapılmadı")
     print(f"{total} test case oxundu")
@@ -288,45 +331,14 @@ def check_cases(path):
     return len(problems)
 
 
-WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-
-
-def read_rows(path):
-    """Hesabatdakı bütün cədvəllərin sətirləri: .docx və ya .md."""
-    if path.lower().endswith(".docx"):
-        try:
-            with zipfile.ZipFile(path) as archive:
-                root = ElementTree.fromstring(archive.read("word/document.xml"))
-        except (OSError, KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
-            sys.exit(f"Xəta: {path} oxunmur: {error}")
-        for table in root.iter(WORD + "tbl"):
-            yield [["".join(node.text or "" for node in cell.iter(WORD + "t")).strip()
-                    for cell in row.iter(WORD + "tc")] for row in table.iter(WORD + "tr")]
-        return
-    table = []
-    try:
-        with open(path, encoding="utf-8-sig") as handle:
-            lines = handle.read().splitlines()
-    except (OSError, UnicodeDecodeError) as error:
-        sys.exit(f"Xəta: {path} oxunmur: {error}")
-    for line in lines + [""]:
-        if line.lstrip().startswith("|"):
-            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
-            if not all(re.fullmatch(r":?-+:?", cell) for cell in cells):
-                table.append(cells)
-        elif table:
-            yield table
-            table = []
-
-
 def read_problems(path):
     found = {}
     for table in read_rows(path):
-        header = [cell.lower() for cell in table[0]] if table else []
+        header = [cell.lower() for cell in table[0][1]] if table else []
         if "id" not in header or "problem" not in header:
             continue
         place = next((i for i, cell in enumerate(header) if cell in ("yer", "modul", "place", "where")), None)
-        for row in table[1:]:
+        for _, row in table[1:]:
             if len(row) == len(header) and row[header.index("id")]:
                 text = row[header.index("problem")]
                 found.setdefault(row[header.index("id")], (text, row[place] if place is not None else ""))
@@ -413,16 +425,15 @@ def check_links(path, token_env, pause):
     if token_env and not token:
         sys.exit(f"Xəta: {token_env} mühit dəyişəni boşdur")
     opener, targets = urllib.request.build_opener(NoRedirect), []
-    with open(path, encoding="utf-8-sig") as handle:
-        for line in handle:
-            parts = line.split()
-            if not parts or parts[0].startswith("#"):
-                continue
-            if not parts[0].startswith(("http://", "https://")):
-                sys.exit(f"Xəta: ünvan http(s) ilə başlamalıdır: {parts[0]}")
-            if len(parts) > 1 and not re.fullmatch(r"\d{3}(\|\d{3})*", parts[1]):
-                sys.exit(f"Xəta: '{parts[1]}' kod deyil. Ünvandakı boşluğu %20 yaz: {parts[0]}")
-            targets.append((parts[0], parts[1] if len(parts) > 1 else ""))
+    for line in read_text(path).splitlines():
+        parts = line.split()
+        if not parts or parts[0].startswith("#"):
+            continue
+        if not parts[0].startswith(("http://", "https://")):
+            sys.exit(f"Xəta: ünvan http(s) ilə başlamalıdır: {parts[0]}")
+        if len(parts) > 1 and not re.fullmatch(r"\d{3}(\|\d{3})*", parts[1]):
+            sys.exit(f"Xəta: '{parts[1]}' kod deyil. Ünvandakı boşluğu %20 yaz: {parts[0]}")
+        targets.append((parts[0], parts[1] if len(parts) > 1 else ""))
     if not targets:
         sys.exit("Xəta: faylda ünvan yoxdur")
     if token and len({urlsplit(url).netloc for url, _ in targets}) > 1:
@@ -480,6 +491,9 @@ def real_type(path):
         return "boş fayl"
     if head.startswith(b"%PDF"):
         return "pdf"
+    for start, kind in ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n", "png"), (b"GIF8", "gif"), (b"\xd0\xcf\x11\xe0", "köhnə office")):
+        if head.startswith(start):
+            return kind
     if head.startswith(b"PK"):
         try:
             with zipfile.ZipFile(path) as archive:
@@ -505,7 +519,7 @@ def check_files(paths):
             problems += 1
             continue
         wanted, actual = os.path.splitext(path)[1].lstrip(".").lower(), real_type(path)
-        good = actual == wanted or (wanted in ("csv", "txt") and actual == "mətn/csv")
+        good = actual == wanted or (wanted, actual) in SAME_TYPE
         problems += not good
         print(f"{'OK        ' if good else 'UYĞUN DEYİL'} {os.path.basename(path)}: "
               f"uzantı {wanted or '-'}, real {actual}, {os.path.getsize(path)} bayt")
@@ -519,7 +533,7 @@ def check_files(paths):
 
 def main():
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     counts = commands.add_parser("say", help="CSV: gosterici,sert,yer,deyer")
@@ -531,6 +545,7 @@ def main():
     plan.add_argument("--modul", default="", help="məsələn GIR,FRM; boş = hamısı")
     plan.add_argument("--pr", default="", help="məsələn P0,P1")
     plan.add_argument("-o", "--output", default="icra.csv")
+    plan.add_argument("--excel", action="store_true", help="sütunları ; ilə ayır (Azərbaycan və rus dilli Excel)")
     coverage = commands.add_parser("ehate", help="doldurulmuş icra siyahısını yoxla")
     coverage.add_argument("csv")
     coverage.add_argument("--cedvel", default="", help="hesabat üçün Markdown cədvəli yaz")
@@ -552,7 +567,7 @@ def main():
     history.add_argument("yeni")
     args = parser.parse_args()
     if args.command == "siyahi":
-        sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr)))
+        sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr), args.excel))
     if args.command == "say":
         problems = check_counts(args.csv, args.tolerans)
     elif args.command == "cem":
@@ -574,4 +589,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except OSError as error:
+        sys.exit(f"Xəta: {error.filename or 'fayl'} açılmır: {error.strerror or error}")
