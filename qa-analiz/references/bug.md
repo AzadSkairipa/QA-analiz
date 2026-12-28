@@ -42,7 +42,7 @@ Hər bug üçün:
 - **Sübut:** loq sətri, skrinşot, sorğu
 - **Səbəb** və inam dərəcəsi
 - **Təsir sahəsi**
-- **Keçid yolu:** düzələnə qədər istifadəçi nə edə bilər
+- **Keçid yolu:** düzələnə qədər istifadəçi nə edə bilər. Yazmazdan əvvəl sına, sınamamısansa, "sınanmayıb" yaz
 - **Düzəliş tövsiyəsi** və düzəlişdən sonra yoxlanılacaq retest və regression halları
 - **Qəbul meyarı:** nə görünəndə düzəlmiş sayılır
 

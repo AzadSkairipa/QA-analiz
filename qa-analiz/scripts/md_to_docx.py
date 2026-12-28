@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Convert a Markdown QA report to .docx using only the standard library."""
 import argparse
+import os
 import re
+import struct
 import sys
 import zipfile
 from xml.sax.saxutils import escape
@@ -13,6 +15,9 @@ LINK = r"\[[^\]\[]+\]\([^()\s]+(?:\([^()\s]*\)[^()\s]*)*\)"
 INLINE = re.compile(r"(`[^`]+`|" + LINK + r"|\*\*.+?\*\*|~~.+?~~|(?<![\w*\\])\*(?=[^\s*])[^*]*[^\s*\\]\*(?![\w*])"
                     r"|(?<![\w*\\])\*[^\s*]\*(?![\w*]))")
 LINKS = []
+IMAGE = re.compile(r"^\s*!\[([^\]]*)\]\((?:<([^>]+)>|([^)]+))\)\s*$")
+IMAGES = []
+WP = "http://schemas.openxmlformats.org/drawingml/2006"
 BULLET = re.compile(r"^(\s*)[-*]\s+(.*)$")
 NUMBER = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
@@ -63,6 +68,44 @@ def link(part, bold, extra):
     LINKS.append(target)
     look = extra + '<w:color w:val="0563C1"/><w:u w:val="single"/>'
     return f'<w:hyperlink r:id="rLink{len(LINKS)}">{run(label.strip("`"), bold, extra=look)}</w:hyperlink>'
+
+
+def image_size(data):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ("png",) + struct.unpack(">II", data[16:24])
+    if data.startswith(b"\xff\xd8"):
+        at = 2
+        while at + 9 < len(data) and data[at] == 0xFF:
+            if 0xC0 <= data[at + 1] <= 0xCF and data[at + 1] not in (0xC4, 0xC8, 0xCC):
+                height, width = struct.unpack(">HH", data[at + 5:at + 9])
+                return "jpeg", width, height
+            at += 2 + struct.unpack(">H", data[at + 2:at + 4])[0]
+    return None
+
+
+def picture(label, target, folder, total):
+    """Tək sətirdəki ![izah](fayl.png): səhifəyə sığan ölçüdə, altında izahı ilə."""
+    try:
+        with open(os.path.join(folder, target.strip()), "rb") as handle:
+            data = handle.read()
+    except OSError:
+        sys.exit(f"Xəta: şəkil tapılmadı: {target}")
+    size = image_size(data)
+    if not size or not size[1] or not size[2]:
+        sys.exit(f"Xəta: yalnız PNG və JPEG şəkil qoyulur: {target}")
+    kind, width, height = size
+    scale = min(total * 635 / (width * 9525), 12 * 360000 / (height * 9525), 1)
+    across, down = int(width * 9525 * scale), int(height * 9525 * scale)
+    IMAGES.append((kind, data))
+    number, name = len(IMAGES), escape(label, {chr(34): "&quot;"})
+    drawing = (f'<w:r><w:drawing><wp:inline xmlns:wp="{WP}/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'
+               f'<wp:extent cx="{across}" cy="{down}"/><wp:docPr id="{number}" name="Şəkil {number}" descr="{name}"/>'
+               f'<a:graphic xmlns:a="{WP}/main"><a:graphicData uri="{WP}/picture"><pic:pic xmlns:pic="{WP}/picture">'
+               f'<pic:nvPicPr><pic:cNvPr id="{number}" name="Şəkil {number}"/><pic:cNvPicPr/></pic:nvPicPr>'
+               f'<pic:blipFill><a:blip r:embed="rImage{number}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+               f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{across}" cy="{down}"/></a:xfrm>'
+               '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>')
+    return para(drawing, None, "<w:keepNext/>" if label else "") + (para(inline(f"*{label}*") if "*" not in label else inline(label)) if label else "")
 
 
 def plain(text):
@@ -123,7 +166,7 @@ def table(rows, total):
     return "".join(out)
 
 
-def convert(text, total):
+def convert(text, total, folder="."):
     lines, body, numbered = text.splitlines(), [], 0
     i, in_numbers = 0, False
     while i < len(lines):
@@ -154,6 +197,11 @@ def convert(text, total):
                     body[-1] = "<w:p><w:pPr><w:keepNext/></w:pPr>" + body[-1][5:]
             body.append(table(rows, total))
             in_numbers = False
+            continue
+        shot = IMAGE.match(line)
+        if shot:
+            body.append(picture(shot[1].strip(), shot[2] or shot[3], folder, total))
+            i += 1
             continue
         quote = QUOTE.match(line)
         if quote:
@@ -263,12 +311,13 @@ def main():
     if not text.strip():
         sys.exit("Xəta: mənbə faylı boşdur")
     LINKS.clear()
+    IMAGES.clear()
 
     width, height, margin = 11906, 16838, 1080
     orient = ""
     if args.landscape:
         width, height, orient = height, width, ' w:orient="landscape"'
-    body, count = convert(text, width - 2 * margin)
+    body, count = convert(text, width - 2 * margin, os.path.dirname(os.path.abspath(args.source)))
     document = (f'{HEAD}<w:document xmlns:w="{W}" xmlns:r="{R}"><w:body>{body}<w:sectPr>'
                 '<w:footerReference w:type="default" r:id="rId3"/>'
                 f'<w:pgSz w:w="{width}" w:h="{height}"{orient}/>'
@@ -281,6 +330,7 @@ def main():
         "[Content_Types].xml": f'{HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             '<Default Extension="xml" ContentType="application/xml"/>'
+            + "".join(f'<Default Extension="{kind}" ContentType="image/{kind}"/>' for kind in sorted({kind for kind, _ in IMAGES})) +
             f'<Override PartName="/word/document.xml" ContentType="{ct}.document.main+xml"/>'
             + "".join(f'<Override PartName="/word/{n}.xml" ContentType="{ct}.{t}+xml"/>'
                       for n, t in (("styles", "styles"), ("numbering", "numbering"), ("footer1", "footer")))
@@ -292,6 +342,7 @@ def main():
                       enumerate((("styles", "styles"), ("numbering", "numbering"), ("footer", "footer1")), 1))
             + "".join(f'<Relationship Id="rLink{i}" Type="{R}/hyperlink" Target="{escape(target, {chr(34): "&quot;"})}" TargetMode="External"/>'
                       for i, target in enumerate(LINKS, 1))
+            + "".join(f'<Relationship Id="rImage{i}" Type="{R}/image" Target="media/image{i}.{kind}"/>' for i, (kind, _) in enumerate(IMAGES, 1))
             + "</Relationships>",
         "word/document.xml": document, "word/styles.xml": styles(args.lang),
         "word/numbering.xml": numbering(count), "word/footer1.xml": footer,
@@ -300,6 +351,8 @@ def main():
         with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as archive:
             for name, content in parts.items():
                 archive.writestr(name, content)
+            for i, (kind, data) in enumerate(IMAGES, 1):
+                archive.writestr(f"word/media/image{i}.{kind}", data)
     except PermissionError:
         sys.exit(f"Xəta: {args.output} yazılmır. Fayl Word-də açıqdırsa, bağla")
     except OSError as error:

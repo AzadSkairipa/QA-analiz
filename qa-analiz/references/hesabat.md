@@ -26,7 +26,7 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 |---|---|---|---|---|---|
 
 ### <ID>: <başlıq>
-<Yalnız Critical və High üçün tam kart, `bug.md` formatında.>
+<Critical: tam kart. High: qısa kart. Ekran şəkli varsa, burada: ![izah](ekran.png)>
 
 ## Müşahidələr
 <Bug sayılmayanlar: bir dəfə görülən hal, qərar gözləyən davranış, təkmilləşdirmə.>
@@ -57,7 +57,7 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 | Test nəticələri | Test (keçdi / yıxıldı / ötürüldü), yıxılma qrupu, yoxlanmayan əsas axın |
 | Bug və şikayət | Cədvəl lazım deyil |
 
-**Tam kart** yalnız işləyən məhsuldakı Critical və High problem üçündür. Tələb tapıntısına (`F-01`) kart yazılmır, orada təkrarlama addımı yoxdur.
+**Kart.** Critical üçün tam kart (`bug.md`). High üçün qısa kart: addımlar, gözlənilən və faktiki, sübut, qəbul meyarı. Medium və Low üçün cədvəl kifayətdir. Tələb tapıntısına (`F-01`) kart yazılmır, orada təkrarlama addımı yoxdur.
 
 **Yoxlama:** göndərməzdən əvvəl sayları cədvəldən yenidən say, hər ID-nin bir dəfə işləndiyinə, hər iddianın sübutuna və məxfi məlumatın gizləndiyinə bax.
 
@@ -76,5 +76,14 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 | "Release təsdiqləndi" | "Təklif: Go. Qərar: <məsul şəxs>" |
 
 Yalnız xülasəni oxuyan adamda bütün hesabatı oxuyanla eyni təəssürat qalmalıdır.
+
+**Obyekt–əməliyyat cədvəli nümunəsi**
+
+| Obyekt | Yarat | Bax | Dəyiş | Göndər | Sil | Bərpa et |
+|---|---|---|---|---|---|---|
+| Sifariş | işləyir | işləyir | işləmir (BUG-02) | aid deyil | işləyir | yoxdur (BUG-05) |
+| Üzv | işləyir | işləyir | yoxdur (S-01) | aid deyil | işləmir (BUG-03) | yoxlanmayıb |
+
+Müşahidələr `M-01` kimi nömrələnir.
 
 **ID:** əvvəlki hesabatın nömrələri dəyişmir və başqa problemə verilmir. Yeni məhsulda problemlər `BUG-01`, tələb tapıntıları `F-01`, suallar `S-01`. Layihənin öz sistemi varsa, onu davam etdir.

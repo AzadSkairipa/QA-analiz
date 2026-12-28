@@ -88,10 +88,11 @@ def read_status(text):
 
 def write_table(rows, output):
     """Hesabata düşən cədvəl: statuslar oxunaqlı yazılışda."""
-    if os.path.exists(output):
-        sys.exit(f"Xəta: {output} artıq var")
+    header = "| ID | Priority | Test | Status | Sübut |\n|---|---|---|---|---|\n"
+    if os.path.exists(output) and not read_text(output).replace("\r\n", "\n").startswith(header):
+        sys.exit(f"Xəta: {output} başqa fayldır, üzərinə yazılmır")
     with open(output, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write("| ID | Priority | Test | Status | Sübut |\n|---|---|---|---|---|\n")
+        handle.write(header)
         for row in rows:
             status = LABELS.get(read_status(row["status"]), row["status"])
             cells = [row["id"], row["pr"], row.get("test", ""), status, row["subut"]]
@@ -120,7 +121,7 @@ def check_coverage(path, table):
         if not row["subut"]:
             problems.append(f"{row['id']}: sübut və ya səbəb yazılmayıb")
         if status == "kecmedi" and not row["problem_id"]:
-            problems.append(f"{row['id']}: keçməyib, problem ID-si yoxdur")
+            problems.append(f"{row['id']}: keçməyib, ID yoxdur (problem: BUG-01, müşahidə: M-01)")
         if status in ("yoxlanmayib", "qismen") and row["pr"] == "P0":
             risks.append(row["id"] + (" (qismən)" if status == "qismen" else ""))
         if status == "yoxlanmayib" and row.get("icaze") == "baxis":
@@ -561,6 +562,26 @@ def real_type(path):
     return "mətn/csv" if b"\0" not in head else "naməlum"
 
 
+def check_letters(path):
+    """CSV-də itmiş hərflər: ə yerinə ? və Excel-in tanımadığı kodlaşdırma."""
+    with open(path, "rb") as handle:
+        data = handle.read()
+    notes = []
+    try:
+        text = data.decode("utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8")
+        if not data.isascii() and not data.startswith((b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff")):
+            print("            qeyd: UTF-8-dir, amma BOM yoxdur, Excel hərfləri səhv göstərə bilər")
+    except UnicodeDecodeError:
+        text = data.decode("cp1254", "replace")
+        notes.append("UTF-8 deyil, bu kodlaşdırmada ə hərfi yoxdur")
+    lost = re.findall(r"[^\W\d_]+\?[^\W\d_]+", re.sub(r"https?://\S+", "", text))
+    if lost:
+        notes.append(f"söz içində ? var, hərf itib: {', '.join(list(dict.fromkeys(lost))[:3])}")
+    for note in notes:
+        print("            ! " + note)
+    return 1 if notes else 0
+
+
 def check_files(paths):
     problems, seen = 0, {}
     for path in paths:
@@ -573,6 +594,8 @@ def check_files(paths):
         problems += not good
         print(f"{'OK        ' if good else 'UYĞUN DEYİL'} {os.path.basename(path)}: "
               f"uzantı {wanted or '-'}, real {actual}, {os.path.getsize(path)} bayt")
+        if actual == "mətn/csv" and wanted in ("csv", "txt"):
+            problems += check_letters(path)
         with open(path, "rb") as handle:
             digest = hashlib.sha256(handle.read()).hexdigest()
         if digest in seen and os.path.splitext(seen[digest])[1].lower() != os.path.splitext(path)[1].lower():
@@ -640,6 +663,8 @@ def main():
         sys.exit(1 if problems else 0)
     elif args.command == "ehate":
         problems = check_coverage(args.csv, args.cedvel)
+        print(f"\nSiyahıda doldurulmamış və ya natamam bənd: {problems}")
+        sys.exit(1 if problems else 0)
     else:
         problems = check_files(args.paths)
     print(f"\nProblem sayı: {problems}")

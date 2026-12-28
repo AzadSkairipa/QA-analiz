@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -201,6 +202,37 @@ class CommandLine(Files):
         self.assertEqual(body.count("<w:keepNext/>"), 2 + 4)  # iki giriş sətri, dörd başlıq xanası
         self.assertIn('<w:pStyle w:val="ListParagraph"/><w:keepNext/><w:numPr>', body)
         self.assertIn("12\u00a0480", body)
+
+    def test_images(self):
+        png = (b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + (3000).to_bytes(4, "big") + (1500).to_bytes(4, "big") + b"\x08\x02\0\0\0" + b"\0" * 20)
+        with open(os.path.join(self.folder, "ekran 1.png"), "wb") as handle:
+            handle.write(png)
+        body, links = self.document("# A\n\n![Səhv *mesaj*](ekran 1.png)\n\nMətn\n")
+        self.assertIn('Target="media/image1.png"', links)
+        width, height = map(int, re.search(r'<wp:extent cx="(\d+)" cy="(\d+)"', body).groups())
+        self.assertLessEqual(width, (11906 - 2160) * 635)
+        self.assertAlmostEqual(width / height, 2, places=2)
+        self.assertNotIn("![", body)
+        code, text = self.call("md_to_docx.py", self.write("x.md", "![a](yoxdur.png)"), os.path.join(self.folder, "x.docx"))
+        self.assertEqual(code, 1)
+        self.assertIn("şəkil tapılmadı", text)
+
+    def test_csv_with_lost_letters(self):
+        for data, expected in (("ad\nAytən\n".encode("utf-8-sig"), 0), ("ad\nAytən\n".encode("cp1254", "replace"), 1), ("ad\nAyt?n\n".encode(), 1),
+                               (b"url\nhttps://a.az/b?c=d\n", 0)):
+            path = os.path.join(self.folder, "c.csv")
+            with open(path, "wb") as handle:
+                handle.write(data)
+            code, text = self.call("yoxla.py", "fayl", path)
+            self.assertEqual(code, expected, text)
+
+    def test_table_can_be_written_again(self):
+        plan, table = self.write("i.csv", "id,pr,status,subut,problem_id\nTC-A-01,P0,kecmedi,s,M-01\n"), os.path.join(self.folder, "t.md")
+        for _ in range(2):
+            code, text = self.call("yoxla.py", "ehate", plan, "--cedvel", table)
+            self.assertEqual(code, 0, text)
+            self.assertNotIn("Problem sayı", text)
+        self.assertEqual(self.call("yoxla.py", "ehate", plan, "--cedvel", self.write("basqa.md", "# Başqa"))[0], 1)
 
     def test_matrix(self):
         path = self.write("m.md", "| ID | Tələb | Addım | Gözlənilən nəticə | Priority |\n|---|---|---|---|---|\n"

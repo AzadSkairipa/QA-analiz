@@ -76,7 +76,7 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-FRM-04 | P1 | ✋ | Rəqəm və pul | 0, mənfi, 1,5 və 1.5, çox böyük | Qayda aydındır, yuvarlaqlaşdırma düzgündür |
 | TC-FRM-05 | P1 | ✋ | Kopyala-yapışdır və avtomatik doldurma | Boşluqlu dəyər, brauzerin doldurması | Yazılmış kimi qəbul olunur |
 | TC-FRM-06 | P0 | ✋ | Səhvdən sonra | Bir sahəni səhv yaz, göndər | Digər sahələr boşalmır |
-| TC-FRM-07 | P0 | ✋ | İkiqat göndəriş | İki dəfə bas, Enter + klik | Bir qeyd yaranır |
+| TC-FRM-07 | P0 | ✋ | İkiqat göndəriş | İki ayrı klik, arası 50–150 ms, yavaş şəbəkədə də. Enter + klik. Avtomatik `dblclick` xətanı gizlədə bilər | Bir qeyd yaranır |
 | TC-FRM-08 | P1 | ✋ | Yarımçıq çıxış | Yaz, bağla, geri qayıt | Qaralama və ya xəbərdarlıq var |
 | TC-FRM-09 | P1 | ✋ | Asılı sahələr | Seçimi dəyiş, sonra geri qaytar | Gizlənən sahənin köhnə dəyəri göndərilmir |
 | TC-FRM-10 | P2 | 🔍 | Klaviatura | Tab, Enter, Esc | Ardıcıllıq məntiqlidir |
@@ -105,7 +105,7 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-SYH-01 | P0 | 🔍 | Filtr | Hər filtr ayrıca və birlikdə | Say və siyahı birlikdə dəyişir |
 | TC-SYH-02 | P0 | 🔍 | Axtarış | Tam, qismən, səhv yazılış, ə/e, böyük və kiçik hərf (`STUDIO` / `studio`, I / ı / İ / i) | Qayda aydındır, hərflər düzgün tapılır |
 | TC-SYH-03 | P1 | 🔍 | Boş nəticə | Uyğun olmayan şərt | Səbəb və filtri təmizləmək yolu |
-| TC-SYH-04 | P1 | 🔍 | Səhifələmə | Birinci, orta, son səhifə | Təkrar və itən qeyd yoxdur |
+| TC-SYH-04 | P0 | 🔍 | Səhifələmə | Bütün səhifələrdəki qeydləri say, ümumi sayla tutuşdur | Təkrar və itən qeyd yoxdur |
 | TC-SYH-05 | P1 | 🔍 | Sıralama | Rəqəm, tarix, ad (ə, ş) | Rəqəm mətn kimi sıralanmır |
 | TC-SYH-06 | P1 | 🔍 | Vəziyyəti saxlamaq | Detala keç, geri qayıt, linki paylaş | Filtr və səhifə qalır |
 | TC-SYH-07 | P1 | ✋ | Toplu əməliyyat | Bir neçəsini seç, səhifəni dəyiş | Neçə qeydə təsir edəcəyi yazılır |
