@@ -2,6 +2,7 @@
 """QA köməkçisi: icra siyahısı, əhatə, göstəricilərin uyğunluğu və faylların real formatı."""
 import argparse
 import csv
+import difflib
 import hashlib
 import os
 import re
@@ -265,6 +266,85 @@ def check_cases(path):
     return len(problems)
 
 
+WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def read_rows(path):
+    """Hesabatdakı bütün cədvəllərin sətirləri: .docx və ya .md."""
+    if path.lower().endswith(".docx"):
+        try:
+            with zipfile.ZipFile(path) as archive:
+                root = ElementTree.fromstring(archive.read("word/document.xml"))
+        except (OSError, KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
+            sys.exit(f"Xəta: {path} oxunmur: {error}")
+        for table in root.iter(WORD + "tbl"):
+            yield [["".join(node.text or "" for node in cell.iter(WORD + "t")).strip()
+                    for cell in row.iter(WORD + "tc")] for row in table.iter(WORD + "tr")]
+        return
+    table = []
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            lines = handle.read().splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        sys.exit(f"Xəta: {path} oxunmur: {error}")
+    for line in lines + [""]:
+        if line.lstrip().startswith("|"):
+            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            if not all(re.fullmatch(r":?-+:?", cell) for cell in cells):
+                table.append(cells)
+        elif table:
+            yield table
+            table = []
+
+
+def read_problems(path):
+    found = {}
+    for table in read_rows(path):
+        header = [cell.lower() for cell in table[0]] if table else []
+        if "id" not in header or "problem" not in header:
+            continue
+        place = next((i for i, cell in enumerate(header) if cell in ("yer", "modul", "place", "where")), None)
+        for row in table[1:]:
+            if len(row) == len(header) and row[header.index("id")]:
+                text = row[header.index("problem")]
+                found.setdefault(row[header.index("id")], (text, row[place] if place is not None else ""))
+    if not found:
+        sys.exit(f"Xəta: {path} faylında 'ID' və 'Problem' sütunlu cədvəl yoxdur")
+    return found
+
+
+def similarity(first, second):
+    def words(item):
+        return {word[:5] for word in re.findall(r"\w{3,}", " ".join(item).lower())}
+    left, right = words(first), words(second)
+    shared = len(left & right) / min(len(left), len(right)) if left and right else 0
+    return max(shared, difflib.SequenceMatcher(None, first[0].lower(), second[0].lower()).ratio())
+
+
+def check_history(old_path, new_path):
+    old, new, problems = read_problems(old_path), read_problems(new_path), 0
+    pairs = sorted(((similarity(a, b), i, j) for i, a in old.items() for j, b in new.items()), reverse=True)
+    matched, used = {}, set()
+    for score, i, j in pairs:
+        if score >= 0.4 and i not in matched and j not in used:
+            matched[i] = (j, score)
+            used.add(j)
+    print(f"Əvvəl {len(old)} problem, indi {len(new)}. Uyğunluq mətnə görə təxminidir, özün təsdiqlə.")
+    for name, (text, _) in old.items():
+        if name not in matched:
+            problems += 1
+            print(f"  ! {name} üçün uyğun problem tapılmadı (buraxılıb və ya başqa cür yazılıb), statusunu yaz: {text}")
+        elif matched[name][0] != name:
+            problems += 1
+            print(f"  ! {name} -> {matched[name][0]}, nömrə dəyişib ({matched[name][1] * 100:.0f}%): {text}")
+        else:
+            print(f"    {name} saxlanıb")
+    fresh = [name for name in new if name not in used]
+    if fresh:
+        print("  Yeni: " + ", ".join(fresh))
+    return problems
+
+
 def check_links(path, token_env, pause):
     token = os.environ.get(token_env) if token_env else None
     if token_env and not token:
@@ -379,6 +459,9 @@ def main():
     links.add_argument("--fasile", type=float, default=0.3, help="sorğular arasında saniyə")
     lint = commands.add_parser("lint", help="Markdown test case cədvəlinin keyfiyyəti")
     lint.add_argument("file")
+    history = commands.add_parser("davam", help="iki hesabatı müqayisə et: itən və nömrəsi dəyişən problemlər")
+    history.add_argument("evvelki")
+    history.add_argument("yeni")
     args = parser.parse_args()
     if args.command == "siyahi":
         sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr)))
@@ -386,6 +469,8 @@ def main():
         problems = check_counts(args.csv, args.tolerans)
     elif args.command == "cem":
         problems = check_sum(args.csv, args.sutun, args.hedef, args.tolerans)
+    elif args.command == "davam":
+        problems = check_history(args.evvelki, args.yeni)
     elif args.command == "lint":
         problems = check_cases(args.file)
     elif args.command == "link":

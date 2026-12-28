@@ -52,9 +52,14 @@ Sorğu ümumidirsə, rejimi materialdan çıxar və seçimini bir cümlə ilə b
 ## 2. Başlamazdan əvvəl
 
 1. **Layihə qeydlərini tap:** `qa-qeydler.md`, `CLAUDE.md`, əvvəlki hesabatlar. Mühit, rollar, qərarlar və məlum problemlər oradadır və bu skill-dən üstündür. Yoxdursa və iş bir dəfəlik deyilsə, `assets/qa-qeydler.md` şablonundan yarat.
-2. **Materialı oxu:** sənəd, sayt, kod, loq. Tələblərin ID-si yoxdursa, T-01, T-02 kimi nömrələ.
-3. **Mühiti müəyyən et:** lokal, test, yoxsa canlı? Bilinmirsə, canlı say.
-4. **Yaz:** tarix, saat qurşağı, versiya, rol, brauzer, cihaz, dil.
+2. **Əvvəlki yoxlamanı davam etdir.** Eyni məhsul əvvəl yoxlanıbsa, hesabatı istə. Tapılmırsa, bir dəfə soruş: "Əvvəlki hesabat varmı?" Varsa:
+   - köhnə problemin **nömrəsini saxla**, yenilərə növbəti boş nömrəni ver. Komanda tapşırıqları nömrə ilə izləyir;
+   - hər köhnə problemə status yaz: düzəlib, qismən, açıq, geri qayıdıb, yoxlanmayıb. **Heç biri səssiz itməsin**, müşahidəyə keçirilən də yazılsın;
+   - severity dəyişirsə, səbəbini yaz;
+   - bitirəndə yoxla: `yoxla.py davam evvelki.docx yeni.docx`.
+3. **Materialı oxu:** sənəd, sayt, kod, loq. Tələblərin ID-si yoxdursa, T-01, T-02 kimi nömrələ.
+4. **Mühiti müəyyən et:** lokal, test, yoxsa canlı? Bilinmirsə, canlı say.
+5. **Yaz:** tarix, saat qurşağı, versiya, rol, brauzer, cihaz, dil.
 
 ## 3. Təhlükəsizlik
 
@@ -99,6 +104,7 @@ python <skill-qovluğu>/scripts/yoxla.py cem paylar.csv --sutun pay --hedef 100
 python <skill-qovluğu>/scripts/yoxla.py junit hesabat.xml       # test nəticələri
 python <skill-qovluğu>/scripts/yoxla.py link unvanlar.txt       # linklər və API: yalnız GET
 python <skill-qovluğu>/scripts/yoxla.py lint hesabat.md         # qeyri-müəyyən test case, təkrar ID
+python <skill-qovluğu>/scripts/yoxla.py davam evvelki.docx yeni.docx   # itən və nömrəsi dəyişən problem
 ```
 
 Status: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.

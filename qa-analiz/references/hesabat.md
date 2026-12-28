@@ -20,6 +20,11 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 
 ## <Rejimin bölmələri: uyğun reference faylının sonu>
 
+## Əvvəlki problemlərin vəziyyəti
+<Eyni məhsul əvvəl yoxlanıbsa. Köhnə hesabatdakı hər problem burada olmalıdır.>
+| ID | Problem | Əvvəl | İndi | Sübut və ya səbəb |
+|---|---|---|---|---|
+
 ## Problemlər
 | ID | Severity | Priority | Yer | Problem | Tövsiyə |
 |---|---|---|---|---|---|
@@ -64,4 +69,4 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 
 Yalnız xülasəni oxuyan adamda bütün hesabatı oxuyanla eyni təəssürat qalmalıdır.
 
-**ID:** problemlər `BUG-01`, tələb tapıntıları `F-01`, suallar `S-01`. Layihənin öz sistemi varsa, onu davam etdir.
+**ID:** əvvəlki hesabatın nömrələri dəyişmir və başqa problemə verilmir. Yeni məhsulda problemlər `BUG-01`, tələb tapıntıları `F-01`, suallar `S-01`. Layihənin öz sistemi varsa, onu davam etdir.

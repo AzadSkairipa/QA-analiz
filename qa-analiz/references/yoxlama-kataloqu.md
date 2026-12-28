@@ -101,7 +101,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | ID | Pr. | İcazə | Test | Addım və məlumat | Gözlənilən nəticə |
 |---|---|---|---|---|---|
 | TC-SYH-01 | P0 | 🔍 | Filtr | Hər filtr ayrıca və birlikdə | Say və siyahı birlikdə dəyişir |
-| TC-SYH-02 | P0 | 🔍 | Axtarış | Tam, qismən, səhv yazılış, ə/e, İ/i | Qayda aydındır, hərflər düzgün tapılır |
+| TC-SYH-02 | P0 | 🔍 | Axtarış | Tam, qismən, səhv yazılış, ə/e, böyük və kiçik hərf (`STUDIO` / `studio`, I / ı / İ / i) | Qayda aydındır, hərflər düzgün tapılır |
 | TC-SYH-03 | P1 | 🔍 | Boş nəticə | Uyğun olmayan şərt | Səbəb və filtri təmizləmək yolu |
 | TC-SYH-04 | P1 | 🔍 | Səhifələmə | Birinci, orta, son səhifə | Təkrar və itən qeyd yoxdur |
 | TC-SYH-05 | P1 | 🔍 | Sıralama | Rəqəm, tarix, ad (ə, ş) | Rəqəm mətn kimi sıralanmır |
@@ -235,7 +235,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-NAV-06 | P1 | 🔍 | Baxışın izi | Səhifəni aç və bağla | Özü qeyd və ya qaralama yaratmır |
 | TC-NAV-07 | P1 | 🔍 | Vədlər | Qiymət, kömək, FAQ, reklam cümlələri | Məhsulda həqiqətən var |
 | TC-NAV-08 | P2 | 🔍 | Mətnlər | Bütün ekranlar | Yazı xətası, qarışıq dil və termin yoxdur |
-| TC-NAV-09 | P1 | 🔍 | Şəkil və ikonlar | Bütün ekranlar, boş data ilə də | Sınıq şəkil, `undefined`, `null` və ya şablon mətni yoxdur |
+| TC-NAV-09 | P1 | 🔍 | Şəkil və ikonlar | Bütün ekranlar, boş data ilə də | Sınıq şəkil, `undefined`, `null`, xam işarə (`**`, `&quot;`) və ya şablon mətni yoxdur |
 | TC-NAV-10 | P1 | 🔍 | Üst-üstə düşmə | Düymələr, uzun mətn, dar ekran | Heç bir düymə digərinin altında qalmır, mətni tam oxunur |
 | TC-NAV-11 | P0 | 🔍 | Linkin ünvanı | Hər menyu linkinə bas, açılan səhifəni adla tutuşdur | Link yazdığı yerə aparır |
 | TC-NAV-12 | P0 | 🔍 | Kontakt ünvanları | Saytdakı hər e-poçt: domen var və poçt qəbul edir (`nslookup -type=MX domen`), telefon və sosial linklər | Hamısı işləyir və bu şirkətə məxsusdur |
