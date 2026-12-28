@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Convert a Markdown QA report to .docx using only the standard library."""
+import argparse
+import re
+import sys
+import zipfile
+from xml.sax.saxutils import escape
+
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+INLINE = re.compile(r"(`[^`]+`|\*\*.+?\*\*)")
+BULLET = re.compile(r"^(\s*)[-*]\s+(.*)$")
+NUMBER = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
+HEADING = re.compile(r"^(#{1,4})\s+(.*?)\s*#*$")
+SEPARATOR = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+SEVERITY = {"critical": "F4B6B6", "high": "F9D5B0", "medium": "FFF0B8", "low": "DCEBD5"}
+
+
+def run(text, bold=False, code=False):
+    # XML 1.0 forbids most control characters, and logs often contain them.
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text)
+    if not text:
+        return ""
+    props = '<w:rStyle w:val="CodeChar"/>' if code else ""
+    props += "<w:b/>" if bold else ""
+    props = f"<w:rPr>{props}</w:rPr>" if props else ""
+    return f'<w:r>{props}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
+
+
+def inline(text, bold=False):
+    out = []
+    for i, line in enumerate(re.split(r"<br\s*/?>", text)):
+        if i:
+            out.append("<w:r><w:br/></w:r>")
+        for part in INLINE.split(line):
+            if len(part) > 2 and part[0] == part[-1] == "`":
+                out.append(run(part[1:-1], bold, True))
+            elif len(part) > 4 and part.startswith("**") and part.endswith("**"):
+                out.append(inline(part[2:-2], True))
+            else:
+                out.append(run(part, bold))
+    return "".join(out)
+
+
+def para(content, style=None, extra=""):
+    props = (f'<w:pStyle w:val="{style}"/>' if style else "") + extra
+    props = f"<w:pPr>{props}</w:pPr>" if props else ""
+    return f"<w:p>{props}{content}</w:p>"
+
+
+def split_row(line):
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line)]
+
+
+def widths(rows, total):
+    """Share the width by content, keeping the longest word whole where possible."""
+    count = len(rows[0])
+    need, floor = [], []
+    for c in range(count):
+        cells = [re.sub(r"[`*]", "", r[c]) for r in rows]
+        lines = [s for cell in cells for s in re.split(r"<br\s*/?>", cell)]
+        words = [w for s in lines for w in s.split()]
+        floor.append(min(max([len(w) for w in words] or [1]), 18) * 115 + 220)
+        need.append(max(min(max(len(s) for s in lines), 60), 4) ** 0.8)
+    if sum(floor) >= total:
+        result = [int(f * total / sum(floor)) for f in floor]
+    else:
+        spare = total - sum(floor)
+        result = [int(f + spare * n / sum(need)) for f, n in zip(floor, need)]
+    result[-1] += total - sum(result)
+    return result
+
+
+def table(rows, total):
+    count = max(len(r) for r in rows)
+    rows = [r + [""] * (count - len(r)) for r in rows]
+    cols = widths(rows, total)
+    out = ['<w:tbl><w:tblPr><w:tblStyle w:val="ReportTable"/>'
+           f'<w:tblW w:w="{total}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'
+           + "".join(f'<w:gridCol w:w="{c}"/>' for c in cols) + "</w:tblGrid>"]
+    for i, row in enumerate(rows):
+        out.append("<w:tr><w:trPr><w:cantSplit/>" + ("<w:tblHeader/>" if i == 0 else "") + "</w:trPr>")
+        for cell, width in zip(row, cols):
+            fill = "DCE6F1" if i == 0 else SEVERITY.get(cell.strip("* ").lower())
+            shade = f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>' if fill else ""
+            out.append(f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>{shade}</w:tcPr>'
+                       f'{para(inline(cell, i == 0), "TableText")}</w:tc>')
+        out.append("</w:tr>")
+    out.append("</w:tbl>" + para("", "TableText"))
+    return "".join(out)
+
+
+def convert(text, total):
+    lines, body, numbered = text.splitlines(), [], 0
+    i, in_numbers = 0, False
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        fence = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if fence:
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith(fence[1]):
+                body.append(para(run(lines[i].expandtabs(4)), "CodeBlock"))
+                i += 1
+            i += 1
+            in_numbers = False
+            continue
+        if "|" in line and i + 1 < len(lines) and "|" in lines[i + 1] and SEPARATOR.match(lines[i + 1]):
+            rows = [split_row(line)]
+            i += 2
+            while i < len(lines) and lines[i].strip() and "|" in lines[i]:
+                rows.append(split_row(lines[i]))
+                i += 1
+            body.append(table(rows, total))
+            in_numbers = False
+            continue
+        heading, bullet, number = HEADING.match(line), BULLET.match(line), NUMBER.match(line)
+        if heading:
+            body.append(para(inline(heading[2]), f"Heading{len(heading[1])}"))
+            in_numbers = False
+        elif re.match(r"^\s*([-*_])(\s*\1){2,}\s*$", line):
+            in_numbers = False
+        elif bullet or number:
+            match = bullet or number
+            level = min(len(match[1].expandtabs(4)) // 2, 2)
+            if number and not in_numbers:
+                numbered += 1
+                in_numbers = True
+            elif bullet and level == 0:
+                in_numbers = False
+            num_id = numbered + 1 if number else 1
+            body.append(para(inline(match[2]), "ListParagraph",
+                             f'<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{num_id}"/></w:numPr>'))
+        else:
+            body.append(para(inline(line.strip())))
+            if not line.startswith(" "):
+                in_numbers = False
+        i += 1
+    return "".join(body), numbered
+
+
+def styles(lang):
+    def style(sid, name, ppr="", rpr="", kind="paragraph", based="Normal", default=False):
+        base = f'<w:basedOn w:val="{based}"/>' if based else ""
+        mark = ' w:default="1"' if default else ""
+        ppr = f"<w:pPr>{ppr}</w:pPr>" if ppr else ""
+        rpr = f"<w:rPr>{rpr}</w:rPr>" if rpr else ""
+        return (f'<w:style w:type="{kind}"{mark} w:styleId="{sid}">'
+                f'<w:name w:val="{name}"/>{base}<w:qFormat/>'
+                f'{ppr}{rpr}</w:style>')
+
+    mono = '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>'
+    out = [HEAD, f'<w:styles xmlns:w="{W}"><w:docDefaults><w:rPrDefault><w:rPr>'
+           '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/>'
+           f'<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="{escape(lang)}"/></w:rPr></w:rPrDefault>'
+           '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
+           '</w:docDefaults>', style("Normal", "Normal", based=None, default=True)]
+    for level, size in enumerate((36, 28, 24, 22), 1):
+        out.append(style(f"Heading{level}", f"heading {level}",
+                         f'<w:keepNext/><w:spacing w:before="{0 if level == 1 else 280}" w:after="100"/>'
+                         f'<w:outlineLvl w:val="{level - 1}"/>',
+                         f'<w:b/><w:color w:val="1F3A5F"/><w:sz w:val="{size}"/><w:szCs w:val="{size}"/>'))
+    out += [
+        style("ListParagraph", "List Paragraph", '<w:spacing w:after="60"/>'),
+        style("TableText", "Table Text", '<w:spacing w:before="30" w:after="30" w:line="240" w:lineRule="auto"/>',
+              '<w:sz w:val="18"/><w:szCs w:val="18"/>'),
+        style("CodeBlock", "Code Block", '<w:shd w:val="clear" w:color="auto" w:fill="F3F4F6"/>'
+              '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', mono + '<w:sz w:val="18"/><w:szCs w:val="18"/>'),
+        style("CodeChar", "Code Char", rpr=mono, kind="character", based=None),
+        '<w:style w:type="table" w:customStyle="1" w:styleId="ReportTable"><w:name w:val="Report Table"/><w:tblPr><w:tblBorders>'
+        + "".join(f'<w:{s} w:val="single" w:sz="4" w:space="0" w:color="B8C2CC"/>'
+                  for s in ("top", "left", "bottom", "right", "insideH", "insideV"))
+        + '</w:tblBorders><w:tblCellMar><w:left w:w="90" w:type="dxa"/><w:right w:w="90" w:type="dxa"/>'
+          '</w:tblCellMar></w:tblPr></w:style></w:styles>']
+    return "".join(out)
+
+
+def numbering(count):
+    def levels(kind):
+        mark = (lambda n: chr(0x2022)) if kind == "bullet" else (lambda n: f"%{n + 1}.")
+        return "".join(
+            f'<w:lvl w:ilvl="{n}"><w:start w:val="1"/><w:numFmt w:val="{kind}"/>'
+            f'<w:lvlText w:val="{mark(n)}"/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:ind w:left="{(n + 1) * 420}" w:hanging="320"/></w:pPr></w:lvl>' for n in range(3))
+    out = [HEAD, f'<w:numbering xmlns:w="{W}">']
+    for aid, kind in enumerate(("bullet", "decimal")):
+        out.append(f'<w:abstractNum w:abstractNumId="{aid}"><w:multiLevelType w:val="hybridMultilevel"/>{levels(kind)}</w:abstractNum>')
+    out.append('<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>')
+    for n in range(count):  # one instance per list, so each restarts at 1
+        out.append(f'<w:num w:numId="{n + 2}"><w:abstractNumId w:val="1"/>'
+                   '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>')
+    return "".join(out) + "</w:numbering>"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source")
+    parser.add_argument("output")
+    parser.add_argument("--landscape", action="store_true")
+    parser.add_argument("--lang", default="en-US")
+    args = parser.parse_args()
+    if not args.output.lower().endswith(".docx"):
+        parser.error("output must end in .docx")
+    with open(args.source, encoding="utf-8-sig") as handle:
+        text = handle.read()
+    if not text.strip():
+        sys.exit("error: the source file is empty")
+
+    width, height, margin = 11906, 16838, 1080
+    orient = ""
+    if args.landscape:
+        width, height, orient = height, width, ' w:orient="landscape"'
+    body, count = convert(text, width - 2 * margin)
+    document = (f'{HEAD}<w:document xmlns:w="{W}" xmlns:r="{R}"><w:body>{body}<w:sectPr>'
+                '<w:footerReference w:type="default" r:id="rId3"/>'
+                f'<w:pgSz w:w="{width}" w:h="{height}"{orient}/>'
+                f'<w:pgMar w:top="{margin}" w:right="{margin}" w:bottom="{margin}" w:left="{margin}" '
+                'w:header="560" w:footer="560" w:gutter="0"/></w:sectPr></w:body></w:document>')
+    footer = (f'{HEAD}<w:ftr xmlns:w="{W}"><w:p><w:pPr><w:jc w:val="right"/></w:pPr>'
+              '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>')
+    ct = "application/vnd.openxmlformats-officedocument.wordprocessingml"
+    parts = {
+        "[Content_Types].xml": f'{HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            f'<Override PartName="/word/document.xml" ContentType="{ct}.document.main+xml"/>'
+            + "".join(f'<Override PartName="/word/{n}.xml" ContentType="{ct}.{t}+xml"/>'
+                      for n, t in (("styles", "styles"), ("numbering", "numbering"), ("footer1", "footer")))
+            + "</Types>",
+        "_rels/.rels": f'{HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'<Relationship Id="rId1" Type="{R}/officeDocument" Target="word/document.xml"/></Relationships>',
+        "word/_rels/document.xml.rels": f'{HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + "".join(f'<Relationship Id="rId{i}" Type="{R}/{t}" Target="{f}.xml"/>' for i, (t, f) in
+                      enumerate((("styles", "styles"), ("numbering", "numbering"), ("footer", "footer1")), 1))
+            + "</Relationships>",
+        "word/document.xml": document, "word/styles.xml": styles(args.lang),
+        "word/numbering.xml": numbering(count), "word/footer1.xml": footer,
+    }
+    with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in parts.items():
+            archive.writestr(name, content)
+    print(f"Saved: {args.output}")
+
+
+if __name__ == "__main__":
+    main()

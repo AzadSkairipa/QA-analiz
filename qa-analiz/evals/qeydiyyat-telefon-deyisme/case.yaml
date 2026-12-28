@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: qeydiyyat-telefon-deyisme
+expected_outcome: |
+  Azərbaycan dilində Word hesabatı. Nömrəni dəyişmək imkanının olmaması, 2 və 5 dəqiqə ziddiyyəti
+  və ölçülməyən "tez" sözü tapılır, konkret test case-lər verilir.
+context:
+  scaffold_script: place-files.sh
