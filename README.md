@@ -55,6 +55,10 @@ Skill canlı mühitdə dəyişiklikdən, göndərişdən və silmədən əvvəl 
 | `qa-analiz/scripts/md_to_docx.py` | Word hesabatı |
 | `qa-analiz/evals/` | Skill-in öz sınaq nümunələri |
 
+### Lisenziya
+
+[MIT](LICENSE): sərbəst istifadə edin, dəyişin və paylaşın, müəllif qeydini saxlayın.
+
 ## English
 
 A professional QA analysis skill for Claude. It works on any website, app or API and writes an evidence-based Word report in the language you ask in. The instructions are written in Azerbaijani; Claude follows them in any language.
@@ -72,3 +76,5 @@ A professional QA analysis skill for Claude. It works on any website, app or API
 > Test the signup flow on our staging site in detail: \<link\>
 
 The skill asks before it changes, sends or deletes anything on a live system. Use it only on systems you are allowed to test.
+
+**License:** [MIT](LICENSE).

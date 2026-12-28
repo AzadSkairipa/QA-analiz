@@ -1,6 +1,7 @@
 ---
 name: qa-analiz
 description: Sayt, tətbiq və API üçün peşəkar QA analizi - tələblərin analizi, test case, dərin əl testi, bug və müştəri şikayətinin araşdırılması, rəqəmlərin tutuşdurulması, retest, test və CI nəticələri, release qərarı. Nəticə sübutlu Word hesabatıdır. İstifadəçi "yoxla", "test et", "detallı bax", "boşluqları tap", "test case yaz", "bug report hazırla", "müştəri şikayət edib", "düzəldi, bir də bax", "release-ə hazırdır?" dedikdə, QA sözünü işlətməsə belə, istifadə et. Professional QA analysis in any language - use for manual and exploratory testing, requirements review, test case design, bug triage, customer complaints, data accuracy checks, retest, regression scope, test run or CI failure analysis and release readiness of any product. Avtomatlaşdırılmış test kodu yazmaq, kodu düzəltmək və ya adi code review üçün deyil. Məhsulun öz QA skill-i varsa, ondan istifadə et.
+license: MIT, LICENSE.txt faylında
 ---
 
 # QA analiz
