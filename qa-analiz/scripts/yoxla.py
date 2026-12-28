@@ -6,15 +6,19 @@ import hashlib
 import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ElementTree
 import zipfile
 from collections import defaultdict
+from urllib.parse import urlsplit
 
 LIMITS = {1000, 5000, 10000, 50000, 100000}
 CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "yoxlama-kataloqu.md")
-STATUSES = ("kecdi", "kecmedi", "yoxlanmayib", "aid deyil")
+STATUSES = ("kecdi", "kecmedi", "qismen", "yoxlanmayib", "aid deyil")
 ALIASES = {"pass": "kecdi", "passed": "kecdi", "fail": "kecmedi", "failed": "kecmedi",
-           "not tested": "yoxlanmayib", "blocked": "yoxlanmayib", "n/a": "aid deyil"}
+           "partial": "qismen", "not tested": "yoxlanmayib", "blocked": "yoxlanmayib", "n/a": "aid deyil"}
 FIELDS = ["id", "pr", "icaze", "test", "addim", "gozlenilen", "status", "subut", "problem_id"]
 
 
@@ -57,7 +61,7 @@ def check_coverage(path):
         rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in reader]
     if not rows:
         sys.exit("Xəta: siyahı boşdur")
-    totals, problems, risks = defaultdict(lambda: defaultdict(int)), [], []
+    totals, problems, risks, missed = defaultdict(lambda: defaultdict(int)), [], [], []
     for row in rows:
         status = row["status"].lower().replace("ç", "c").replace("ə", "e").replace("ı", "i")
         status = ALIASES.get(status, status)
@@ -72,14 +76,18 @@ def check_coverage(path):
             problems.append(f"{row['id']}: sübut və ya səbəb yazılmayıb")
         if status == "kecmedi" and not row["problem_id"]:
             problems.append(f"{row['id']}: keçməyib, problem ID-si yoxdur")
-        if status == "yoxlanmayib" and row["pr"] == "P0":
-            risks.append(row["id"])
-    print(f"{'Modul':<8}{'Cəmi':>6}{'Keçdi':>8}{'Keçmədi':>9}{'Yoxlanmayıb':>13}{'Aid deyil':>11}")
+        if status in ("yoxlanmayib", "qismen") and row["pr"] == "P0":
+            risks.append(row["id"] + (" (qismən)" if status == "qismen" else ""))
+        if status == "yoxlanmayib" and row.get("icaze") == "baxis":
+            missed.append(row["id"])
+    print(f"{'Modul':<8}{'Cəmi':>6}{'Keçdi':>8}{'Keçmədi':>9}{'Qismən':>8}{'Yoxlanmayıb':>13}{'Aid deyil':>11}")
     for module, count in totals.items():
-        print(f"{module:<8}{count['cemi']:>6}{count['kecdi']:>8}{count['kecmedi']:>9}"
+        print(f"{module:<8}{count['cemi']:>6}{count['kecdi']:>8}{count['kecmedi']:>9}{count['qismen']:>8}"
               f"{count['yoxlanmayib']:>13}{count['aid deyil']:>11}")
     if risks:
-        print("\nQalan risk, yoxlanmayan P0: " + ", ".join(risks))
+        print("\nQalan risk, tam yoxlanmayan P0: " + ", ".join(risks))
+    if missed:
+        print("\nİcazə tələb etmir, amma yoxlanmayıb (səbəbə yenidən bax): " + ", ".join(missed))
     for problem in problems:
         print("  ! " + problem)
     return len(problems)
@@ -196,6 +204,57 @@ def check_junit(paths):
     return counts["fail"] + mismatched
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Yönləndirməni izləmir: ünvan görünsün və açar başqa sayta getməsin."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+LEAKS = re.compile(rb"Traceback \(most recent|SQLSTATE\[|Stack trace:|at [\w.$]+\([\w]+\.java:\d+\)|\"trace\":\s*\[")
+
+
+def check_links(path, token_env, pause):
+    token = os.environ.get(token_env) if token_env else None
+    if token_env and not token:
+        sys.exit(f"Xəta: {token_env} mühit dəyişəni boşdur")
+    opener, targets, problems = urllib.request.build_opener(NoRedirect), [], 0
+    with open(path, encoding="utf-8-sig") as handle:
+        for line in handle:
+            parts = line.split()
+            if not parts or parts[0].startswith("#"):
+                continue
+            if not parts[0].startswith(("http://", "https://")):
+                sys.exit(f"Xəta: ünvan http(s) ilə başlamalıdır: {parts[0]}")
+            targets.append((parts[0], parts[1] if len(parts) > 1 else "200"))
+    if not targets:
+        sys.exit("Xəta: faylda ünvan yoxdur")
+    if token and len({urlsplit(url).netloc for url, _ in targets}) > 1:
+        sys.exit("Xəta: açarla yalnız bir saytın ünvanlarını yoxla")
+    for index, (url, expected) in enumerate(targets):
+        if index:
+            time.sleep(pause)
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; link-check)", "Accept": "*/*"}
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        started, note, body = time.time(), "", b""
+        try:
+            with opener.open(urllib.request.Request(url, headers=headers), timeout=15) as reply:
+                status, body = str(reply.status), reply.read(200000)
+        except urllib.error.HTTPError as error:
+            status, body = str(error.code), error.read(200000)
+            if error.headers.get("Location"):
+                note = " -> " + error.headers["Location"]
+        except (OSError, ValueError) as error:
+            status, note = "cavab yoxdur", f" ({getattr(error, 'reason', error)})"
+        good = status in expected.split("|")
+        if LEAKS.search(body):
+            good, note = False, note + "  <- daxili xəta mətni görünür"
+        problems += not good
+        print(f"{'OK  ' if good else 'FƏRQ'} {status:>4} (gözlənilən {expected}) {time.time() - started:5.2f}s {url}{note}")
+    return problems
+
+
 def real_type(path):
     with open(path, "rb") as handle:
         head = handle.read(512)
@@ -263,6 +322,10 @@ def main():
     total.add_argument("--tolerans", type=float, default=0.2)
     junit = commands.add_parser("junit", help="JUnit XML nəticələrini say və qruplaşdır")
     junit.add_argument("paths", nargs="+")
+    links = commands.add_parser("link", help="ünvanları yalnız oxumaqla (GET) yoxla: hər sətirdə URL və gözlənilən kod")
+    links.add_argument("file")
+    links.add_argument("--token-env", default="", help="API açarının olduğu mühit dəyişəninin adı")
+    links.add_argument("--fasile", type=float, default=0.3, help="sorğular arasında saniyə")
     args = parser.parse_args()
     if args.command == "siyahi":
         sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr)))
@@ -270,6 +333,8 @@ def main():
         problems = check_counts(args.csv, args.tolerans)
     elif args.command == "cem":
         problems = check_sum(args.csv, args.sutun, args.hedef, args.tolerans)
+    elif args.command == "link":
+        problems = check_links(args.file, args.token_env, max(args.fasile, 0.1))
     elif args.command == "junit":
         problems = check_junit(args.paths)
     elif args.command == "ehate":

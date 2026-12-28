@@ -52,8 +52,8 @@ Skill canlı mühitdə dəyişiklikdən, göndərişdən və silmədən əvvəl 
 | Yer | Nədir |
 |---|---|
 | `qa-analiz/SKILL.md` | Əsas qaydalar və rejimlər |
-| `qa-analiz/references/` | Hər rejimin metodu, 141 bəndlik yoxlama kataloqu |
-| `qa-analiz/scripts/yoxla.py` | İcra siyahısı, əhatə, rəqəm, fayl və JUnit yoxlaması |
+| `qa-analiz/references/` | Hər rejimin metodu, 144 bəndlik yoxlama kataloqu |
+| `qa-analiz/scripts/yoxla.py` | İcra siyahısı, əhatə, rəqəm, fayl, link və JUnit yoxlaması |
 | `qa-analiz/scripts/md_to_docx.py` | Word hesabatı |
 | `qa-analiz/evals/` | Skill-in öz sınaq nümunələri |
 

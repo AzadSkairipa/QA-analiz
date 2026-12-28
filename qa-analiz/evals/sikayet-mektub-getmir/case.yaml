@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: sikayet-mektub-getmir
+expected_outcome: |
+  Səbəb loqla sübut olunur: məktub istifadəçinin öz ünvanı adından göndərildiyi üçün DMARC ilə rədd edilir, sistemin öz ünvanı ilə gedir.
+context:
+  scaffold_script: place-files.sh

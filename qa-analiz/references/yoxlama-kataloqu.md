@@ -4,6 +4,8 @@
 
 **İcazə:** 🔍 = baxış, adətən heç nə dəyişmir. ✋ = data yaradır, dəyişir, göndərir və ya endirir, canlı mühitdə əvvəl icazə al.
 
+**✋ bəndi bütöv buraxma.** Çoxunun göndərmədən yoxlanan hissəsi var: sahəyə səhv dəyər yazıb mesaja baxmaq, göz düyməsi, uzunluq həddi, düymənin nə vaxt aktivləşdiyi, linkin hara apardığı. Onu yoxla, statusa `qismen` yaz. Dayan, əgər yazmaq özü avtomatik saxlayırsa.
+
 **Gözlənilən nəticə** ümumi peşəkar normadır, tələb deyil. Məhsul başqa cür işləyirsə, əvvəl tələbə və qərarlara bax, sonra bug, boşluq və ya sual kimi yaz.
 
 **Priority** başlanğıc qiymətdir, məhsulun riskinə görə dəyiş.
@@ -233,6 +235,9 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-NAV-09 | P1 | 🔍 | Şəkil və ikonlar | Bütün ekranlar, boş data ilə də | Sınıq şəkil, `undefined`, `null` və ya şablon mətni yoxdur |
 | TC-NAV-10 | P1 | 🔍 | Üst-üstə düşmə | Düymələr, uzun mətn, dar ekran | Heç bir düymə digərinin altında qalmır, mətni tam oxunur |
 | TC-NAV-11 | P0 | 🔍 | Linkin ünvanı | Hər menyu linkinə bas, açılan səhifəni adla tutuşdur | Link yazdığı yerə aparır |
+| TC-NAV-12 | P0 | 🔍 | Kontakt ünvanları | Saytdakı hər e-poçt: domen var və poçt qəbul edir (`nslookup -type=MX domen`), telefon və sosial linklər | Hamısı işləyir və bu şirkətə məxsusdur |
+| TC-NAV-13 | P1 | 🔍 | Xəta kodu | Hər bölmədə olmayan ünvan | 404 qaytarır, ekranda aydın mesaj var |
+| TC-NAV-14 | P1 | 🔍 | İstifadəçi məzmunu | Profil, şərh, ad: açıq görünən mətnlər | Söyüş və şəxsi məlumat üçün qayda var, şikayət etmək olur |
 
 ## MOB: Mobil
 

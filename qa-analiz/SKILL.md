@@ -56,7 +56,7 @@ Sorğu ümumidirsə, rejimi materialdan çıxar və seçimini bir cümlə ilə b
 
 ## 3. Təhlükəsizlik
 
-- **Baxış sərbəstdir, dəyişiklik icazə ilədir.** Canlı mühitdə yaratmaq, dəyişmək, silmək, göndərmək, ödəmək, fayl endirmək və kvota xərcləmək üçün əvvəl icazə al. İcazələri bir siyahıda soruş.
+- **Baxış sərbəstdir, dəyişiklik icazə ilədir.** Canlı mühitdə yaratmaq, dəyişmək, silmək, göndərmək, ödəmək, fayl endirmək və kvota xərcləmək üçün əvvəl icazə al. İcazələri bir siyahıda, **işin əvvəlində** soruş: nə ediləcək, hansı test hesabı və ünvan lazımdır, necə təmizlənəcək. İstifadəçi yoxdursa və ya icazə vermirsə, açıq hissəni yoxla, siyahını hesabata "Davam üçün lazımdır" kimi əlavə et.
 - Baxış da iz qoya bilər: bəzi səhifələr açılan kimi qaralama yaradır. Görsən, istifadəçiyə de.
 - Test datasını `QA_TEST_` ilə başlat, siyahısını saxla, sonda təmizlik təklif et. Əvvəldən olan datanı silmə.
 - Real adamlara test mesajı göndərmə. Başqasına göndərişi yalnız sahibinin razı olduğu ünvanla yoxla.
@@ -78,7 +78,7 @@ Sorğu ümumidirsə, rejimi materialdan çıxar və seçimini bir cümlə ilə b
 | Severity | Meyar |
 |---|---|
 | Critical | Data itkisi və ya sızması, səhv pul əməliyyatı, əsas axın tam dayanıb |
-| High | Əsas funksiya pozulub, məqbul keçid yolu yoxdur |
+| High | Əsas funksiya pozulub, məqbul keçid yolu yoxdur. Real, amma hələ baş verməmiş təhlükəsizlik riski də buradadır (məsələn, saytda göstərilən poçt domeni sahibsizdir və onu başqası ala bilər) |
 | Medium | Qismən pozulub və ya keçid yolu var |
 | Low | Kosmetik, istifadəyə təsiri cüzidir |
 
@@ -95,7 +95,10 @@ python <skill-qovluğu>/scripts/yoxla.py say olcmeler.csv        # eyni göstər
 python <skill-qovluğu>/scripts/yoxla.py fayl hesabat.xlsx       # faylın real formatı
 python <skill-qovluğu>/scripts/yoxla.py cem paylar.csv --sutun pay --hedef 100
 python <skill-qovluğu>/scripts/yoxla.py junit hesabat.xml       # test nəticələri
+python <skill-qovluğu>/scripts/yoxla.py link unvanlar.txt       # linklər və API: yalnız GET
 ```
+
+Status: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
 
 Kataloq başlanğıcdır. Məhsula aid olmayan bəndi "aid deyil" yaz, məhsulun öz hallarını əlavə et. Siyahı yalnız ağlımıza gələni tapır, ona görə vaxtın üçdə birini sərbəst axtarışa saxla.
 

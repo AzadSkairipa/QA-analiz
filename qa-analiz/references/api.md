@@ -2,6 +2,19 @@
 
 Açarı istifadəçi özü mühit dəyişəninə yazır. Çatda istəmə, çap etmə. Səhv sorğular serverdə xəta yarada bilər: canlı mühitdə icazə al, hər halı bir-iki dəfə göndər.
 
+## Tez başlanğıc
+
+Oxuma sorğularını skriptlə yoxla. Faylda hər sətir: ünvan və gözlənilən kod.
+
+```text
+https://api.example.com/products 200
+https://api.example.com/products/999999 404
+https://api.example.com/products?page=abc 400|422
+https://api.example.com/invoices 401
+```
+
+`yoxla.py link unvanlar.txt` yalnız GET göndərir, yönləndirməni izləmir, vaxtı və cavabdakı daxili xəta mətnini göstərir. Açar lazımdırsa: `--token-env API_TOKEN`. Kod düzgün olsa da, məzmuna bax: boş siyahı ilə "tapılmadı" fərqlidir, səhv filtr bütün datanı qaytara bilər. Yaratmaq, dəyişmək və silmək sorğuları icazə ilə, ayrıca göndərilir.
+
 ## Hər endpoint üçün
 
 | Yoxlama | Gözlənilən |

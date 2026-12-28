@@ -9,7 +9,6 @@
 | Bir neçə şərtin kombinasiyası | Qərar cədvəli |
 | Status və mərhələlər | Vəziyyət keçidləri, icazəsiz keçidlər də daxil |
 | Rollar | Rol və əməliyyat matrisi |
-
 | Çoxlu müstəqil parametr | Cütlük üsulu: hər iki dəyər cütü ən azı bir dəfə |
 | Zəncirvari proses | Ssenari: əsas yol, alternativ yol, səhv yolu |
 

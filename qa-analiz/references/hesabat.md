@@ -11,7 +11,7 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 
 | Göstərici | Say |
 |---|---|
-| Yoxlanan bənd (keçdi / keçmədi) | |
+| Bənd (keçdi / keçmədi / qismən / yoxlanmayıb / aid deyil) | |
 | Problem (Critical / High / Medium / Low) | |
 | Yoxlanmayan P0 | |
 
@@ -35,6 +35,9 @@ Tarix: <tarix> | Obyekt: <versiya, URL, sənəd> | Mühit: <...> | Rol: <...>
 
 ## Qalan risk
 <Yoxlanmayan vacib hallar və onları kim yoxlaya bilər.>
+
+## Davam üçün lazımdır
+<Test mühiti, hesab, rol, ünvan və icazələr: bir siyahıda, hansı bəndləri açdığı ilə.>
 
 ## Tövsiyələr
 <Ardıcıllıqla. Eyni kökdən gələnlər birlikdə.>

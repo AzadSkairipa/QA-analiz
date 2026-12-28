@@ -40,6 +40,17 @@ Hamısını birdən soruşma, təkrar üçün ən vacib 3–4 sualı ver. Parol,
 | Spam qovluğu | Bir neçə poçt xidməti |
 | Limit, imtina statusu, təkrar göndəriş qaydası | Hesabın və alıcının vəziyyəti |
 
+Loq və ya qayıdan məktub varsa, serverin cavabı səbəbi deyir:
+
+| Cavab | Mənası | Kim düzəldir |
+|---|---|---|
+| 5.1.1, "user unknown" | Alıcının ünvanı yoxdur | Müştəri ünvanı dəqiqləşdirir |
+| 5.7.x, "unauthenticated", "DMARC", "SPF" | Göndərən domen təsdiqlənmir | Domen və poçt ayarı |
+| "not verified", "sandbox" | Xidmət yalnız təsdiqlənmiş ünvana göndərir | Poçt xidmətinin ayarı |
+| "suppressed", "unsubscribed" | Əvvəl qayıdıb və ya imtina edib | Siyahıya bax, imtinanı pozma |
+| 4.x.x, "try again", "greylisted" | Müvəqqəti rədd | Təkrar cəhd olurmu? |
+| 250 və ya "accepted", amma görünmür | Qarşı server qəbul edib | Spam, filtr, karantin |
+
 **"Məlumatımı dəyişə bilmirəm" (nömrə, e-poçt, ad).** Sahənin olması işlədiyini göstərmir: saxla → yenilə → çıx və gir → yeni məlumatla giriş → bildiriş yeni ünvana → köhnə ünvan azad olur → köhnə ünvana xəbərdarlıq. Köhnə nömrəyə çıxışı itirən istifadəçinin yolu varmı?
 
 **"Rəqəm səhvdir".** `reqemler.md`.
