@@ -1,0 +1,168 @@
+"""yoxla.py testləri: python -m unittest discover tests"""
+import contextlib
+import importlib.util
+import io
+import os
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SPEC = importlib.util.spec_from_file_location("yoxla", os.path.join(ROOT, "qa-analiz", "scripts", "yoxla.py"))
+yoxla = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(yoxla)
+SEEN = []
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        SEEN.append((self.server.server_port, self.path, self.headers.get("Authorization")))
+        path, status, headers, body = self.path, 404, {}, b"yox"
+        if path in ("/t%C9%99lim.pdf", "/?q=%C9%99", "/ok", "/"):
+            status, body = 200, b"ok"
+        elif path == "/yonlen":
+            status, headers = 302, {"Location": "/təlim.pdf".encode().decode("latin-1")}
+        elif path == "/kenar":
+            status, headers = 302, {"Location": f"http://127.0.0.1:{OTHER.server_port}/ok"}
+        elif path == "/dovr":
+            status, headers = 302, {"Location": "/dovr"}
+        elif path == "/olu":
+            status, headers = 301, {"Location": "/yoxdur"}
+        elif path == "/sizma":
+            status, body = 200, b"Traceback (most recent call last):"
+        elif path.startswith("/kod/"):
+            status = int(path[5:])
+        elif path == "/kes":
+            self.connection.close()
+            return
+        self.send_response(status)
+        for name, value in headers.items():
+            self.send_header(name, value)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def serve():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+MAIN, OTHER = serve(), serve()
+BASE = f"http://127.0.0.1:{MAIN.server_port}"
+
+
+def tearDownModule():
+    for server in (MAIN, OTHER):
+        server.shutdown()
+        server.server_close()
+
+
+def run(function, *args):
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        result = function(*args)
+    return result, output.getvalue()
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+
+    def write(self, name, text):
+        path = os.path.join(self.folder, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        return path
+
+    def links(self, *lines, token=""):
+        SEEN.clear()
+        return run(yoxla.check_links, self.write("u.txt", "\n".join(lines)), token, 0)
+
+
+class Links(Files):
+    def test_azerbaijani_letters(self):
+        for url in ("/təlim.pdf", "/t%C9%99lim.pdf", "/?q=ə"):
+            problems, text = self.links(BASE + url)
+            self.assertEqual(problems, 0, text)
+            self.assertTrue(text.startswith("OK "), text)
+
+    def test_idna_host(self):
+        self.assertEqual(yoxla.ascii_url("https://şəhər.az/ə"), "https://" + "şəhər.az".encode("idna").decode() + "/%C9%99")
+
+    def test_redirect_is_not_a_problem(self):
+        problems, text = self.links(BASE + "/yonlen")
+        self.assertEqual(problems, 0, text)
+        self.assertIn("YÖNLƏNİR", text)
+
+    def test_redirect_to_dead_page_and_loop(self):
+        self.assertEqual(self.links(BASE + "/olu")[0], 1)
+        self.assertEqual(self.links(BASE + "/dovr")[0], 1)
+
+    def test_blocked_is_manual(self):
+        for path in ("/kod/999", "/kod/403", "/kod/429", "/kes"):
+            problems, text = self.links(BASE + path)
+            self.assertEqual(problems, 0, text)
+            self.assertIn("ƏL İLƏ YOXLA", text)
+
+    def test_real_problems(self):
+        for url in (BASE + "/yoxdur", BASE + "/kod/500", BASE + "/sizma", "http://qa-yoxdur.invalid/"):
+            self.assertEqual(self.links(url)[0], 1, url)
+
+    def test_expected_code_is_strict(self):
+        self.assertEqual(self.links(BASE + "/yonlen 200")[0], 1)
+        self.assertEqual(self.links(BASE + "/yonlen 200|302")[0], 0)
+        self.assertEqual(self.links(BASE + "/kod/403 200")[0], 1)
+        self.assertEqual(self.links(BASE + "/kod/401 401")[0], 0)
+
+    def test_token_stays_on_its_site(self):
+        with mock.patch.dict(os.environ, {"QA_TEST_TOKEN": "gizli"}):
+            _, text = self.links(BASE + "/kenar", token="QA_TEST_TOKEN")
+        self.assertEqual([seen[2] for seen in SEEN], ["Bearer gizli", None])
+        self.assertNotIn("gizli", text)
+
+    def test_space_in_url_is_reported(self):
+        with self.assertRaises(SystemExit):
+            self.links(BASE + "/a b.pdf")
+
+
+class Reports(Files):
+    def test_statuses_are_readable_in_report(self):
+        header = "id,pr,icaze,test,addim,gozlenilen,status,subut,problem_id\n"
+        rows = "".join(f"TC-GIR-0{i},P1,baxis,T,A,G,{status},s|b,BUG-01\n" for i, status in enumerate(
+            ("kecdi", "Keçmədi", "QİSMƏN", "yoxlanmayib", "n/a"), 1))
+        output = os.path.join(self.folder, "c.md")
+        problems, text = run(yoxla.check_coverage, self.write("i.csv", header + rows), output)
+        self.assertEqual(problems, 0, text)
+        with open(output, encoding="utf-8") as handle:
+            table = handle.read()
+        for label in ("Keçdi", "Keçmədi", "Qismən", "Yoxlanmayıb", "Aid deyil", "s\\|b"):
+            self.assertIn(label, table)
+        self.assertNotIn("kecmedi", table)
+
+    def test_history(self):
+        head = "| ID | Yer | Problem |\n|---|---|---|\n"
+        old = self.write("o.md", head + "| BUG-01 | /a | Qeydiyyat linki ünvanı itirir |\n| BUG-02 | /b | Şəkil sınıqdır |\n")
+        new = self.write("y.md", head + "| BUG-01 | /c | Cəm səhv hesablanır |\n| BUG-02 | /a | Qeydiyyat linki qayıdış ünvanını itirir |\n")
+        problems, text = run(yoxla.check_history, old, new)
+        self.assertEqual(problems, 2, text)
+        self.assertIn("BUG-01 -> BUG-02", text)
+
+    def test_numbers(self):
+        for text, value in {"1 240": 1240, "1.240": 1240, "12,5": 12.5, "45%": 45, "1,234.56": 1234.56}.items():
+            self.assertEqual(yoxla.number(text), value)
+
+    def test_catalogue_is_clean(self):
+        self.assertEqual(run(yoxla.check_cases, yoxla.CASES)[0], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -4,8 +4,10 @@ import argparse
 import csv
 import difflib
 import hashlib
+import http.client
 import os
 import re
+import socket
 import sys
 import time
 import urllib.error
@@ -13,10 +15,11 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 import zipfile
 from collections import defaultdict
-from urllib.parse import urlsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 LIMITS = {1000, 5000, 10000, 50000, 100000}
 CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "yoxlama-kataloqu.md")
+LABELS = {"kecdi": "Keçdi", "kecmedi": "Keçmədi", "qismen": "Qismən", "yoxlanmayib": "Yoxlanmayıb", "aid deyil": "Aid deyil"}
 STATUSES = ("kecdi", "kecmedi", "qismen", "yoxlanmayib", "aid deyil")
 ALIASES = {"pass": "kecdi", "passed": "kecdi", "fail": "kecmedi", "failed": "kecmedi",
            "partial": "qismen", "not tested": "yoxlanmayib", "blocked": "yoxlanmayib", "n/a": "aid deyil"}
@@ -50,7 +53,25 @@ def make_checklist(output, modules, priorities):
     return 0
 
 
-def check_coverage(path):
+def read_status(text):
+    text = text.strip().lower().replace("\u0307", "").replace("ç", "c").replace("ə", "e").replace("ı", "i")
+    return ALIASES.get(text, text)
+
+
+def write_table(rows, output):
+    """Hesabata düşən cədvəl: statuslar oxunaqlı yazılışda."""
+    if os.path.exists(output):
+        sys.exit(f"Xəta: {output} artıq var")
+    with open(output, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("| ID | Priority | Test | Status | Sübut |\n|---|---|---|---|---|\n")
+        for row in rows:
+            status = LABELS.get(read_status(row["status"]), row["status"])
+            cells = [row["id"], row["pr"], row.get("test", ""), status, row["subut"]]
+            handle.write("| " + " | ".join(re.sub(r"\s*\n\s*", "<br>", cell).replace("|", "\\|") for cell in cells) + " |\n")
+    print(f"Hesabat cədvəli yazıldı: {output}")
+
+
+def check_coverage(path, table):
     with open(path, encoding="utf-8-sig", newline="") as handle:
         sample = handle.read(2048)
         handle.seek(0)
@@ -64,8 +85,7 @@ def check_coverage(path):
         sys.exit("Xəta: siyahı boşdur")
     totals, problems, risks, missed = defaultdict(lambda: defaultdict(int)), [], [], []
     for row in rows:
-        status = row["status"].lower().replace("ç", "c").replace("ə", "e").replace("ı", "i")
-        status = ALIASES.get(status, status)
+        status = read_status(row["status"])
         parts = row["id"].split("-")
         module = parts[1] if len(parts) > 2 else row["id"]
         totals[module]["cemi"] += 1
@@ -91,6 +111,8 @@ def check_coverage(path):
         print("\nİcazə tələb etmir, amma yoxlanmayıb (səbəbə yenidən bax): " + ", ".join(missed))
     for problem in problems:
         print("  ! " + problem)
+    if table:
+        write_table(rows, table)
     return len(problems)
 
 
@@ -326,7 +348,7 @@ def check_history(old_path, new_path):
     pairs = sorted(((similarity(a, b), i, j) for i, a in old.items() for j, b in new.items()), reverse=True)
     matched, used = {}, set()
     for score, i, j in pairs:
-        if score >= 0.4 and i not in matched and j not in used:
+        if score >= 0.5 and i not in matched and j not in used:
             matched[i] = (j, score)
             used.add(j)
     print(f"Əvvəl {len(old)} problem, indi {len(new)}. Uyğunluq mətnə görə təxminidir, özün təsdiqlə.")
@@ -345,11 +367,52 @@ def check_history(old_path, new_path):
     return problems
 
 
+def ascii_url(url):
+    """ə, ş, ı olan ünvanı brauzer kimi kodlaşdırır, hazır %C9%99 yazılışına toxunmur."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if not host or parts.username:
+        raise ValueError("ünvan düzgün deyil")
+    if not host.isascii():
+        host = host.encode("idna").decode("ascii")
+    if ":" in host:
+        host = f"[{host}]"
+    if parts.port:
+        host += f":{parts.port}"
+    safe = "%/:=&?~+!$,;'@()*[]"
+    return urlunsplit((parts.scheme, host, quote(parts.path or "/", safe=safe), quote(parts.query, safe=safe), ""))
+
+
+def fetch(opener, url, headers):
+    """(kod, ünvan, yönləndirmə ünvanı, cavab). Kod: ədəd, "domen yoxdur", "cavab yoxdur" və ya "bağlantı kəsildi"."""
+    try:
+        with opener.open(urllib.request.Request(url, headers=headers), timeout=15) as reply:
+            return str(reply.status), "", reply.read(200000)
+    except urllib.error.HTTPError as error:
+        location = error.headers.get("Location") or ""
+        try:
+            location = location.encode("latin-1").decode("utf-8")
+        except UnicodeError:
+            pass
+        try:
+            body = error.read(200000)
+        except (OSError, http.client.HTTPException):
+            body = b""
+        return str(error.code), location, body
+    except (OSError, http.client.HTTPException) as error:
+        reason = getattr(error, "reason", error)
+        if isinstance(reason, socket.gaierror):
+            return "domen yoxdur", "", b""
+        if isinstance(reason, (TimeoutError, ConnectionResetError, ConnectionAbortedError, http.client.HTTPException)):
+            return "bağlantı kəsildi", "", b""
+        return f"cavab yoxdur ({reason})", "", b""
+
+
 def check_links(path, token_env, pause):
     token = os.environ.get(token_env) if token_env else None
     if token_env and not token:
         sys.exit(f"Xəta: {token_env} mühit dəyişəni boşdur")
-    opener, targets, problems = urllib.request.build_opener(NoRedirect), [], 0
+    opener, targets = urllib.request.build_opener(NoRedirect), []
     with open(path, encoding="utf-8-sig") as handle:
         for line in handle:
             parts = line.split()
@@ -357,33 +420,57 @@ def check_links(path, token_env, pause):
                 continue
             if not parts[0].startswith(("http://", "https://")):
                 sys.exit(f"Xəta: ünvan http(s) ilə başlamalıdır: {parts[0]}")
-            targets.append((parts[0], parts[1] if len(parts) > 1 else "200"))
+            if len(parts) > 1 and not re.fullmatch(r"\d{3}(\|\d{3})*", parts[1]):
+                sys.exit(f"Xəta: '{parts[1]}' kod deyil. Ünvandakı boşluğu %20 yaz: {parts[0]}")
+            targets.append((parts[0], parts[1] if len(parts) > 1 else ""))
     if not targets:
         sys.exit("Xəta: faylda ünvan yoxdur")
     if token and len({urlsplit(url).netloc for url, _ in targets}) > 1:
         sys.exit("Xəta: açarla yalnız bir saytın ünvanlarını yoxla")
+    counts = defaultdict(int)
     for index, (url, expected) in enumerate(targets):
         if index:
             time.sleep(pause)
+        started, note, hops = time.time(), "", []
         headers = {"User-Agent": "Mozilla/5.0 (compatible; link-check)", "Accept": "*/*"}
         if token:
             headers["Authorization"] = "Bearer " + token
-        started, note, body = time.time(), "", b""
         try:
-            with opener.open(urllib.request.Request(url, headers=headers), timeout=15) as reply:
-                status, body = str(reply.status), reply.read(200000)
-        except urllib.error.HTTPError as error:
-            status, body = str(error.code), error.read(200000)
-            if error.headers.get("Location"):
-                note = " -> " + error.headers["Location"]
-        except (OSError, ValueError) as error:
-            status, note = "cavab yoxdur", f" ({getattr(error, 'reason', error)})"
-        good = status in expected.split("|")
+            current = ascii_url(url)
+            status, location, body = fetch(opener, current, headers)
+            # Kod yazılıbsa, cavab olduğu kimi yoxlanır. Yazılmayıbsa, brauzer kimi sona qədər gedilir.
+            while not expected and location and status.startswith("3") and len(hops) < 10:
+                following = ascii_url(urljoin(current, location))
+                if urlsplit(following)[:2] != urlsplit(current)[:2]:
+                    headers.pop("Authorization", None)  # açar başqa sayta getməsin
+                current = following
+                hops.append(current)
+                status, location, body = fetch(opener, current, headers)
+        except (ValueError, UnicodeError) as error:
+            status, location, body = f"ünvan düzgün deyil ({error})", "", b""
         if LEAKS.search(body):
-            good, note = False, note + "  <- daxili xəta mətni görünür"
-        problems += not good
-        print(f"{'OK  ' if good else 'FƏRQ'} {status:>4} (gözlənilən {expected}) {time.time() - started:5.2f}s {url}{note}")
-    return problems
+            verdict, note = "FƏRQ", "  <- daxili xəta mətni görünür"
+        elif expected:
+            verdict = "OK" if status in expected.split("|") else "FƏRQ"
+        elif status == "200":
+            verdict = "YÖNLƏNİR" if hops else "OK"
+        elif status in ("401", "403", "429", "999", "bağlantı kəsildi"):
+            verdict = "ƏL İLƏ YOXLA"
+        else:
+            verdict = "FƏRQ"
+        if hops:
+            note = f" -> {hops[-1]}" + note
+        elif location:
+            note = f" -> {location}" + note
+        counts[verdict] += 1
+        wanted = f" (gözlənilən {expected})" if expected else ""
+        print(f"{verdict:<12} {status}{wanted} {time.time() - started:.2f}s {url}{note}")
+    print(f"\nOK {counts['OK']}, yönlənir {counts['YÖNLƏNİR']}, əl ilə yoxla {counts['ƏL İLƏ YOXLA']}, fərq {counts['FƏRQ']}")
+    if counts["YÖNLƏNİR"]:
+        print("Yönlənən linkin düzgün səhifəyə, yoxsa giriş və ya ana səhifəyə apardığına bax.")
+    if counts["ƏL İLƏ YOXLA"]:
+        print("Əl ilə yoxlanan linki brauzerdə aç: sayt skripti bloklaya bilər, bu hələ problem deyil.")
+    return counts["FƏRQ"]
 
 
 def real_type(path):
@@ -446,6 +533,7 @@ def main():
     plan.add_argument("-o", "--output", default="icra.csv")
     coverage = commands.add_parser("ehate", help="doldurulmuş icra siyahısını yoxla")
     coverage.add_argument("csv")
+    coverage.add_argument("--cedvel", default="", help="hesabat üçün Markdown cədvəli yaz")
     total = commands.add_parser("cem", help="CSV sütununun cəmini hədəflə tutuşdur")
     total.add_argument("csv")
     total.add_argument("--sutun", required=True)
@@ -453,7 +541,7 @@ def main():
     total.add_argument("--tolerans", type=float, default=0.2)
     junit = commands.add_parser("junit", help="JUnit XML nəticələrini say və qruplaşdır")
     junit.add_argument("paths", nargs="+")
-    links = commands.add_parser("link", help="ünvanları yalnız oxumaqla (GET) yoxla: hər sətirdə URL və gözlənilən kod")
+    links = commands.add_parser("link", help="ünvanları yalnız oxumaqla (GET) yoxla: hər sətirdə URL, API üçün yanında gözlənilən kod")
     links.add_argument("file")
     links.add_argument("--token-env", default="", help="API açarının olduğu mühit dəyişəninin adı")
     links.add_argument("--fasile", type=float, default=0.3, help="sorğular arasında saniyə")
@@ -478,7 +566,7 @@ def main():
     elif args.command == "junit":
         problems = check_junit(args.paths)
     elif args.command == "ehate":
-        problems = check_coverage(args.csv)
+        problems = check_coverage(args.csv, args.cedvel)
     else:
         problems = check_files(args.paths)
     print(f"\nProblem sayı: {problems}")

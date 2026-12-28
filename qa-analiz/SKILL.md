@@ -102,12 +102,12 @@ python <skill-qovluğu>/scripts/yoxla.py say olcmeler.csv        # eyni göstər
 python <skill-qovluğu>/scripts/yoxla.py fayl hesabat.xlsx       # faylın real formatı
 python <skill-qovluğu>/scripts/yoxla.py cem paylar.csv --sutun pay --hedef 100
 python <skill-qovluğu>/scripts/yoxla.py junit hesabat.xml       # test nəticələri
-python <skill-qovluğu>/scripts/yoxla.py link unvanlar.txt       # linklər və API: yalnız GET
+python <skill-qovluğu>/scripts/yoxla.py link unvanlar.txt       # linklər (yalnız ünvan) və API (ünvan + kod), yalnız GET
 python <skill-qovluğu>/scripts/yoxla.py lint hesabat.md         # qeyri-müəyyən test case, təkrar ID
 python <skill-qovluğu>/scripts/yoxla.py davam evvelki.docx yeni.docx   # itən və nömrəsi dəyişən problem
 ```
 
-Status: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
+Status CSV-də: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. **Hesabatda** düzgün yaz: Keçdi, Keçmədi, Qismən, Yoxlanmayıb, Aid deyil (başqa dildə tərcüməsi). Cədvəli əl ilə köçürmə: `yoxla.py ehate icra.csv --cedvel cedvel.md` onu hazır verir. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
 
 **Brauzer yoxlaması.** Lokal və ya test mühitində eyni yoxlama təkrarlanacaqsa (bir neçə ekran ölçüsü, regression, konsol xətası) və `webapp-testing` skill-i varsa, brauzer addımlarını onunla işlət. Nəyi yoxlamaq və nəticə bu skill-dən gəlir. Yoxdursa, mövcud brauzer alətləri və ya əl ilə davam et. Qaydalar `sessiya.md`, bölmə 4-dədir.
 

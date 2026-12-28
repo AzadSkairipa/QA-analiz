@@ -13,7 +13,12 @@ https://api.example.com/products?page=abc 400|422
 https://api.example.com/invoices 401
 ```
 
-`yoxla.py link unvanlar.txt` yalnız GET göndərir, yönləndirməni izləmir, vaxtı və cavabdakı daxili xəta mətnini göstərir. Açar lazımdırsa: `--token-env API_TOKEN`. Kod düzgün olsa da, məzmuna bax: boş siyahı ilə "tapılmadı" fərqlidir, səhv filtr bütün datanı qaytara bilər. Yaratmaq, dəyişmək və silmək sorğuları icazə ilə, ayrıca göndərilir.
+`yoxla.py link unvanlar.txt` yalnız GET göndərir, vaxtı və cavabdakı daxili xəta mətnini göstərir.
+
+- **API üçün kodu yaz.** Cavab dəqiq tutuşdurulur, yönləndirmə izlənmir.
+- **Adi linklər üçün yalnız ünvanı yaz.** Yönləndirmə sona qədər izlənir. Nəticə: `OK`, `YÖNLƏNİR` (işləyir, hara apardığına bax), `ƏL İLƏ YOXLA` (sayt skripti bloklaya bilər, brauzerdə aç), `FƏRQ` (problem). Yalnız `FƏRQ` problem sayılır, onu da yazmazdan əvvəl brauzerdə təsdiqlə.
+
+ Açar lazımdırsa: `--token-env API_TOKEN`. Kod düzgün olsa da, məzmuna bax: boş siyahı ilə "tapılmadı" fərqlidir, səhv filtr bütün datanı qaytara bilər. Yaratmaq, dəyişmək və silmək sorğuları icazə ilə, ayrıca göndərilir.
 
 ## Hər endpoint üçün
 
