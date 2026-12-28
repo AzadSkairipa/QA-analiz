@@ -38,11 +38,17 @@ Sonra filtri, axtarışı, dövrü və rolu dəyiş, yenidən tutuşdur.
 
 ## 4. Məntiq yoxlaması
 
-- Hissələrin cəmi = ümumi. Faizlər = 100% (yuvarlaqlaşdırma üçün ±0,2). Gizlənən "naməlum" payı göstərilir.
+- Hissələrin cəmi = ümumi (`yoxla.py cem fayl.csv --sutun pay --hedef 100`). Faizlər = 100% (yuvarlaqlaşdırma üçün ±0,2). Gizlənən "naməlum" payı göstərilir.
 - Faizin məxrəci yazılır. Kiçik bazadan çıxan böyük faiz izah olunur.
 - Yarımçıq dövr tam dövrlə müqayisə olunmur.
 - Data çatmayanda sistem qəti nəticə, risk və tövsiyə çıxarmır.
 - Gələcək tarix, mənfi say, 100%-dən böyük pay yoxdur.
+
+**Vaxt və sıra.** Saat səhv görünəndə dərhal "saat qurşağı" yazma:
+
+1. Fərqli mənbələrdən 5 qeyd götür, hər birinin orijinalını aç. Səhifənin `article:published_time` və ya `<time>` dəyəri saat qurşağını da göstərir.
+2. Göstərilən vaxt orijinalla eynidirsə, vaxt düzgündür. Sıraya bax: yenidən köhnəyə düzülüşdə bəzi qeydlər tam bir neçə saat sürüşübsə, sıralama və ya saxlama səhvdir.
+3. Yeni qeyd gec görünürmü? Orijinalda 1 saat əvvəl çıxan qeydi axtar.
 
 **Data seçimi:** ən köhnə qeyd, dövrün ilk və son dəqiqəsi, silinmiş qeyd, 0 və 1 nəticə, limitdən çox nəticə.
 

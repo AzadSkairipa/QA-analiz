@@ -71,6 +71,7 @@ Sorğu ümumidirsə, rejimi materialdan çıxar və seçimini bir cümlə ilə b
 - **Gözləniləni əsaslandır.** Tələb, məhsulun öz vədi, məhsulun digər yerləri, əvvəlki davranış, ümumi standart, istifadəçinin haqlı gözləntisi. Heç biri yoxdursa, bug yox, sualdır.
 - **Olmayan tələbi icad etmə.** Limit və ya mesaj mətni verilməyibsə, açıq sual et.
 - **Eyni problemi iki dəfə yazma.** Məlum problemlərə və qərarlara bax. Bir kökdən gələnləri birləşdir.
+- **Öz fərziyyəni təkzib etməyə çalış.** Tapıntını yazmazdan əvvəl onu başqa cür izah edən bir hal yoxla. İlk ağla gələn səbəb çox vaxt yarımçıqdır.
 - **Aralıqlı xətanı** ən azı 3 dəfə yoxla, tezliyi yaz (2/3). Bir dəfə görülən hal müşahidədir.
 - Sıralama riskə görə olsun. Az sayda əsaslandırılmış tapıntı uzun siyahıdan faydalıdır.
 
@@ -92,6 +93,8 @@ python <skill-qovluğu>/scripts/yoxla.py siyahi --modul GIR,FRM --pr P0,P1 -o ic
 python <skill-qovluğu>/scripts/yoxla.py ehate icra.csv          # boş status, sübutsuz nəticə, qalan risk
 python <skill-qovluğu>/scripts/yoxla.py say olcmeler.csv        # eyni göstərici fərqli ekranlarda
 python <skill-qovluğu>/scripts/yoxla.py fayl hesabat.xlsx       # faylın real formatı
+python <skill-qovluğu>/scripts/yoxla.py cem paylar.csv --sutun pay --hedef 100
+python <skill-qovluğu>/scripts/yoxla.py junit hesabat.xml       # test nəticələri
 ```
 
 Kataloq başlanğıcdır. Məhsula aid olmayan bəndi "aid deyil" yaz, məhsulun öz hallarını əlavə et. Siyahı yalnız ağlımıza gələni tapır, ona görə vaxtın üçdə birini sərbəst axtarışa saxla.

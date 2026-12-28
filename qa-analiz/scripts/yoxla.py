@@ -6,6 +6,7 @@ import hashlib
 import os
 import re
 import sys
+import xml.etree.ElementTree as ElementTree
 import zipfile
 from collections import defaultdict
 
@@ -134,6 +135,67 @@ def check_counts(path, tolerance):
     return problems
 
 
+def check_sum(path, column, target, tolerance):
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        header = handle.readline()
+        handle.seek(0)
+        reader = csv.DictReader(handle, delimiter=";" if header.count(";") > header.count(",") else ",")
+        if column not in (reader.fieldnames or []):
+            sys.exit(f"Xəta: '{column}' sütunu yoxdur. Var: {', '.join(reader.fieldnames or [])}")
+        values = []
+        for line, row in enumerate(reader, 2):
+            try:
+                values.append(number(row[column] or ""))
+            except ValueError:
+                sys.exit(f"Xəta: {line}-ci sətirdə dəyər ədəd deyil: {row[column]!r}")
+    total = round(sum(values), 6)
+    difference = round(total - target, 6)
+    good = abs(difference) <= tolerance
+    print(f"{len(values)} sətir, cəm {total}, hədəf {target}: " + ("UYĞUNDUR" if good else f"FƏRQ {difference:+}"))
+    return 0 if good else 1
+
+
+def check_junit(paths):
+    counts, groups, skipped, mismatched = defaultdict(int), defaultdict(list), [], 0
+    for path in paths:
+        try:
+            root = ElementTree.parse(path).getroot()
+        except (OSError, ElementTree.ParseError) as error:
+            sys.exit(f"Xəta: {path} oxunmur: {error}")
+        cases = list(root.iter("testcase"))
+        suites = [root] if root.get("tests") else [item for item in root if item.tag == "testsuite"]
+        stated = sum(int(suite.get("tests") or 0) for suite in suites)
+        if stated and stated != len(cases):
+            print(f"! {os.path.basename(path)}: başlıqda {stated} test yazılıb, faylda {len(cases)} var")
+            mismatched += 1
+        for case in cases:
+            name = ".".join(filter(None, (case.get("classname"), case.get("name"))))
+            failure = case.find("failure")
+            failure = case.find("error") if failure is None else failure
+            if failure is not None:
+                counts["fail"] += 1
+                lines = (failure.get("message") or failure.text or "").strip().splitlines()
+                groups[lines[0][:160] if lines else "mətn yoxdur"].append(name)
+            elif case.find("skipped") is not None:
+                counts["skip"] += 1
+                skipped.append((name, case.find("skipped").get("message") or "səbəb yazılmayıb"))
+            else:
+                counts["pass"] += 1
+    total, executed = sum(counts.values()), counts["pass"] + counts["fail"]
+    if not total:
+        sys.exit("Xəta: test tapılmadı")
+    print(f"Cəmi {total}: keçdi {counts['pass']}, yıxıldı {counts['fail']}, ötürüldü {counts['skip']}")
+    print(f"Keçmə: icra olunanlardan {counts['pass'] / executed * 100 if executed else 0:.1f}%, "
+          f"ümumidən {counts['pass'] / total * 100:.1f}%")
+    for message, names in sorted(groups.items(), key=lambda item: -len(item[1])):
+        print(f"\n[{len(names)}] {message}\n    " + ", ".join(names))
+    if skipped:
+        print("\nÖtürülən, yəni yoxlanmayan:")
+        for name, reason in skipped:
+            print(f"    {name}: {reason}")
+    return counts["fail"] + mismatched
+
+
 def real_type(path):
     with open(path, "rb") as handle:
         head = handle.read(512)
@@ -194,11 +256,22 @@ def main():
     plan.add_argument("-o", "--output", default="icra.csv")
     coverage = commands.add_parser("ehate", help="doldurulmuş icra siyahısını yoxla")
     coverage.add_argument("csv")
+    total = commands.add_parser("cem", help="CSV sütununun cəmini hədəflə tutuşdur")
+    total.add_argument("csv")
+    total.add_argument("--sutun", required=True)
+    total.add_argument("--hedef", type=float, default=100.0)
+    total.add_argument("--tolerans", type=float, default=0.2)
+    junit = commands.add_parser("junit", help="JUnit XML nəticələrini say və qruplaşdır")
+    junit.add_argument("paths", nargs="+")
     args = parser.parse_args()
     if args.command == "siyahi":
         sys.exit(make_checklist(args.output, split_list(args.modul), split_list(args.pr)))
     if args.command == "say":
         problems = check_counts(args.csv, args.tolerans)
+    elif args.command == "cem":
+        problems = check_sum(args.csv, args.sutun, args.hedef, args.tolerans)
+    elif args.command == "junit":
+        problems = check_junit(args.paths)
     elif args.command == "ehate":
         problems = check_coverage(args.csv)
     else:

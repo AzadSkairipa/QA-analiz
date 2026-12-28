@@ -19,6 +19,7 @@
 | `EKS` | Hesabat və ixrac |
 | `MSJ` | E-poçt, SMS, bildiriş |
 | `ROL` | Rol, komanda, icazə |
+| `SBT` | Səbət və sifariş |
 | `ODN` | Tarif, ödəniş, abunəlik (yalnız test mühiti) |
 | `VAX` | Tarix və vaxt |
 | `ASN` | Uzun və arxa planda gedən işlər |
@@ -43,6 +44,8 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-GIR-08 | P1 | ✋ | Digər giriş üsulu | Google və s. ilə açılmış hesabda parol təyin etmək, üsulu ayırmaq | İstifadəçi hesabsız qalmır |
 | TC-GIR-09 | P0 | ✋ | Çıxış | Çıx, "geri" düyməsini bas, ikinci taba bax | Şəxsi data görünmür |
 | TC-GIR-10 | P1 | ✋ | Sessiyanın bitməsi | Forma doludur, sessiya bitir | Məlumat itmir və ya əvvəlcədən xəbərdarlıq çıxır, girişdən sonra həmin yerə qayıdır |
+| TC-GIR-11 | P1 | ✋ | Ünvanın formatı | Giriş və parol bərpasında `ad`, `ad@`, `ad@domen` | Səhv dərhal sahənin yanında yazılır |
+| TC-GIR-12 | P0 | 🔍 | Parol sahəsi | Yazarkən, səhvdən sonra, səhifənin mətnində | Parol və ipucu açıq görünmür, göz düyməsi varsa, işləyir |
 
 ## HES: Profil və hesab ayarları
 
@@ -53,10 +56,11 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-HES-03 | P1 | ✋ | Başqa hesabda olan ünvan | İkinci test hesabının ünvanını yaz | Dəyişmir, səbəb yazılır, digər hesab haqqında məlumat verilmir |
 | TC-HES-04 | P1 | ✋ | Xəbərdarlıq | Ünvan və ya parol dəyişdi | Köhnə ünvana bildiriş gəlir |
 | TC-HES-05 | P1 | ✋ | Ad və şəkil | Uzun ad, ə/ı/İ, böyük fayl, silmək | Digər ekran və sənədlərdə də yenilənir |
-| TC-HES-06 | P0 | ✋ | Parolu dəyişmək | Səhv cari parol, zəif parol, düzgün hal | Hər səhvin öz mesajı var, digər sessiyaların taleyi aydındır |
+| TC-HES-06 | P0 | ✋ | Parolu dəyişmək | Səhv cari parol, zəif parol, düzgün hal → çıx → yeni və köhnə parolla gir | Yalnız yeni parol işləyir, hər səhvin öz mesajı var, digər sessiyaların taleyi aydındır |
 | TC-HES-07 | P1 | 🔍 | Aktiv cihazlar | Siyahıya bax | Cihaz və vaxt düzgündür, yalnız biri "cari"dir |
 | TC-HES-08 | P0 | ✋ | Köhnə hesab | Ən köhnə hesabda eyni dəyişiklikləri et | Təzə hesabla eyni nəticə |
 | TC-HES-09 | P0 | 🔍 | Hesabı silmək | Pəncərəni aç, TƏSDİQLƏMƏ | Nəyin silinəcəyi, müddət və bərpa yolu yazılır |
+| TC-HES-10 | P0 | 🔍 | Öz məlumatı | Menyu, profil, sənədlərdə ad və ünvan | Məhz bu istifadəçinin məlumatıdır, ad və soyad yerini dəyişmir |
 
 ## FRM: Forma və sahələr
 
@@ -72,6 +76,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-FRM-08 | P1 | ✋ | Yarımçıq çıxış | Yaz, bağla, geri qayıt | Qaralama və ya xəbərdarlıq var |
 | TC-FRM-09 | P1 | ✋ | Asılı sahələr | Seçimi dəyiş, sonra geri qaytar | Gizlənən sahənin köhnə dəyəri göndərilmir |
 | TC-FRM-10 | P2 | 🔍 | Klaviatura | Tab, Enter, Esc | Ardıcıllıq məntiqlidir |
+| TC-FRM-11 | P0 | ✋ | Sahələrin uyğunluğu | Hər sahəyə fərqli dəyər yaz, saxla, yenidən aç | Hər dəyər öz sahəsindədir. Ad, nümunə mətn və seçim siyahısı sahəyə uyğundur (ölkə / rayon qarışmır) |
 
 ## CRD: Yarat, dəyiş, sil
 
@@ -124,6 +129,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-EKS-05 | P1 | ✋ | Köhnə hesabat | Tarixçədən bir ay əvvəlkini endir | Öz dövrünün datasıdır |
 | TC-EKS-06 | P1 | ✋ | Başqasına göndərmək | Razılığı olan xarici ünvan | Çatır, açılır, giriş tələbi aydındır |
 | TC-EKS-07 | P2 | ✋ | Fayl adı və dil | Endirilən fayla bax | Anlaşılan ad, interfeysin dili |
+| TC-EKS-08 | P0 | ✋ | Rəsmi sənəd | Qaimə, müqavilə, arayış: hər sahəni mənbə ilə tutuşdur | Ad, ünvan, tarix, məbləğ və nömrə daxil edilənlə eynidir |
 
 ## MSJ: E-poçt, SMS, bildiriş
 
@@ -152,6 +158,20 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-ROL-06 | P1 | ✋ | Dəvəti ləğv etmək | Ləğv et, köhnə linki aç | İşləmir, yenidən göndərmək olur |
 | TC-ROL-07 | P1 | 🔍 | Sahibi dəyişmək | Sahib gedəndə | Yol var, son sahib təsadüfən silinmir |
 
+## SBT: Səbət və sifariş
+
+| ID | Pr. | İcazə | Test | Addım və məlumat | Gözlənilən nəticə |
+|---|---|---|---|---|---|
+| TC-SBT-01 | P0 | ✋ | Səbətə atmaq | Siyahıdan və məhsul səhifəsindən | Düzgün məhsul, say və qiymət |
+| TC-SBT-02 | P0 | ✋ | Sayı dəyişmək | +, −, əl ilə: 0, mənfi, 1,5, 999 | Cəm dərhal yenilənir, mümkün olmayan say qəbul olunmur |
+| TC-SBT-03 | P0 | ✋ | Cəm | 2–3 məhsul, fərqli say, endirim, çatdırılma | Sətirlərin cəmi = yekun, hər addımda eyni |
+| TC-SBT-04 | P0 | ✋ | Stokda olmayan | Bitmiş məhsul, səbətdə ikən bitən | Almaq olmur, səbəb yazılır |
+| TC-SBT-05 | P1 | ✋ | Silmək və qayıtmaq | Məhsulu sil, səhifəni yenilə, çıx və gir | Səbət düzgün qalır, səhvən silinəni qaytarmaq asandır |
+| TC-SBT-06 | P0 | ✋ | Rəsmiləşdirmə | Hər ödəniş üsulu və çatdırılma növü | Yalnız seçilənə aid sahələr çıxır, hamısı işləyir |
+| TC-SBT-07 | P0 | ✋ | Sifarişdən sonra | Təsdiq, məktub, sifarişlərim | Nömrə, məhsul, ünvan və məbləğ hər yerdə eynidir |
+| TC-SBT-08 | P1 | ✋ | Qiymət dəyişəndə | Səbətdə ikən qiymət dəyişir | İstifadəçi ödənişdən əvvəl xəbərdar olunur |
+| TC-SBT-09 | P1 | ✋ | Dəyişmək və ləğv | Göndərilməmiş sifariş | Yol var, pulun qayıtma müddəti yazılır |
+
 ## ODN: Tarif, ödəniş, abunəlik (yalnız test mühiti)
 
 | ID | Pr. | İcazə | Test | Addım və məlumat | Gözlənilən nəticə |
@@ -176,6 +196,7 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-VAX-04 | P1 | ✋ | Xüsusi tarixlər | 29 fevral, ayın 31-i, il sonu | Səhv olmur |
 | TC-VAX-05 | P1 | 🔍 | Gələcək və köhnə | Mənbədən gələn tarix | Gələcək tarix görünmür |
 | TC-VAX-06 | P2 | 🔍 | Format | 10.11.2026 | Gün və ay qarışmır |
+| TC-VAX-07 | P0 | 🔍 | Vaxt və sıra | Fərqli mənbədən 5 qeydin vaxtını orijinalı ilə tutuşdur, siyahının sırasına bax | Vaxt orijinalla eynidir, sıra vaxta uyğundur, yeni qeyd saatlarla gecikmir |
 
 ## ASN: Uzun və arxa planda gedən işlər
 
@@ -209,6 +230,9 @@ Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fa
 | TC-NAV-06 | P1 | 🔍 | Baxışın izi | Səhifəni aç və bağla | Özü qeyd və ya qaralama yaratmır |
 | TC-NAV-07 | P1 | 🔍 | Vədlər | Qiymət, kömək, FAQ, reklam cümlələri | Məhsulda həqiqətən var |
 | TC-NAV-08 | P2 | 🔍 | Mətnlər | Bütün ekranlar | Yazı xətası, qarışıq dil və termin yoxdur |
+| TC-NAV-09 | P1 | 🔍 | Şəkil və ikonlar | Bütün ekranlar, boş data ilə də | Sınıq şəkil, `undefined`, `null` və ya şablon mətni yoxdur |
+| TC-NAV-10 | P1 | 🔍 | Üst-üstə düşmə | Düymələr, uzun mətn, dar ekran | Heç bir düymə digərinin altında qalmır, mətni tam oxunur |
+| TC-NAV-11 | P0 | 🔍 | Linkin ünvanı | Hər menyu linkinə bas, açılan səhifəni adla tutuşdur | Link yazdığı yerə aparır |
 
 ## MOB: Mobil
 
