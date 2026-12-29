@@ -10,6 +10,8 @@ Bu skill öz təcrübəmizə, peşəkar QA metodlarına və açıq repolara əsa
 | [petrkindlmann/qa-skills](https://github.com/petrkindlmann/qa-skills) | Şikayət məlumatı, email çatdırılması, risk balı, qaçan xətanın təhlili, test case quruluşu |
 | [leonardopadilha/skill-exploratory-software-test](https://github.com/leonardopadilha/skill-exploratory-software-test) | Xətanı tanıma meyarları, məhsulun xəritəsi, səbəbin ayrılması, müasir veb tətbiqlər |
 | [alexpalexpinne/qa-toolkit](https://github.com/alexpalexpinne/qa-toolkit) | Tələblərdə qeyri-müəyyən sözlər, yanıldıcı hesabat nümunələri, təhlükəsiz test məlumatı |
+| [akovalion/paranoid-qa](https://github.com/akovalion/paranoid-qa) | Göndərilən sorğunun içinə baxmaq, vəziyyətlərin kəsişməsi |
+| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (adversarial-ux-test) | Əsəbi istifadəçi və şikayətlərin süzülməsi |
 
 ## Birlikdə işləyən alət
 

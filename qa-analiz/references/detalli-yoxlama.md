@@ -63,7 +63,21 @@ Məqsəd cümləsi yaz: "`<sahə>` hissəsini `<rol, data>` ilə araşdırıram 
 
 Pəncərə, menyu, bildiriş və siyahı üçün: düzgün vaxtda açılır və bağlanır; Esc, X və kənara klik işləyir və yazılan mətn xəbərdarlıqsız itmir; başqa elementin altında qalmır; uzun mətn və çox element düzülüşü pozmur; kiçik ekranda hər düyməyə çatmaq olur; hərəkət edən element klik yerini dəyişmir.
 
-## 6. Bitmə meyarı
+## 6. Üç əlavə baxış
+
+**Göndərilən məlumat.** Ekran "uğurlu" deyir, server də qəbul edir, amma sorğunun içi səhv ola bilər. Əsas formalarda brauzerin şəbəkə bölməsində gedən sorğunu aç: hər sahə yazdığınla eynidir? Boş, `[object Object]`, köhnə dəyər, səhv vaxt qurşağı, seçilməmiş variant yoxdur?
+
+**Vəziyyətlərin kəsişməsi.** Ayrıca işləyən iki şey birlikdə sına bilər. Ekrandakı müstəqil vəziyyətləri yaz (süzgəc, tab, açıq pəncərə, dil, seçilmiş sətirlər) və cüt-cüt birləşdir: süzgəc açıqkən tabı dəyiş, sətir seçiliykən səhifəni dəyiş.
+
+**Əsəbi istifadəçi.** Xətanı yox, narahatlığı tapır. Məhsulun ən çətin real istifadəçisini konkret təsvir et (yaş, iş, nəyə vaxtı yoxdur) və onun **bir əsas işini** görməyə çalış. Yaz: neçə addım, harada dayandı, hansı sözü başa düşmədi, nə vaxt əl çəkərdi. Sonra roldan çıx və süz:
+
+| Şikayət | Necə yazılır |
+|---|---|
+| Məşğul, amma bacarıqlı adam da ilişərdi | Problem və ya boşluq |
+| Yalnız bu adama aiddir, amma real maneədir | Müşahidə |
+| Sadəcə yeniliyi sevmir | Yazılmır |
+
+## 7. Bitmə meyarı
 
 - Obyekt–əməliyyat cədvəlində boş xana yoxdur.
 - P0 bəndlərinin hamısının nəticəsi və sübutu var.

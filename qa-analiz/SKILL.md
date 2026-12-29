@@ -38,6 +38,7 @@ Qısa işdə yalnız rejimin öz faylını oxu. Tərəddüd varsa, qısa başla.
 | Test case, əhatə | `test-case.md`, sonra `yoxlama-kataloqu.md`-də uyğun bölmə |
 | "Detallı yoxla", "boşluqları tap" | `detalli-yoxlama.md` + `yoxlama-kataloqu.md` |
 | Konkret xəta, bug report | `bug.md` |
+| "İstifadəsi rahatdır?", "adi adam başa düşər?" | `detalli-yoxlama.md`, bölmə 6 |
 | Müştəri şikayəti, "bəzən işləmir" | `sikayet.md` + `bug.md` |
 | "Bu bug-dır, yoxsa belə olmalıdır?", tələb yoxdur | `xetadirmi.md` |
 | "Haradan başlayaq?", az vaxt, qaçan xəta | `risk.md` |
