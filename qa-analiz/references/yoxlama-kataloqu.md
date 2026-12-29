@@ -111,6 +111,7 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-SYH-07 | P1 | ✋ | Toplu əməliyyat | Bir neçəsini seç, səhifəni dəyiş | Neçə qeydə təsir edəcəyi yazılır |
 | TC-SYH-08 | P2 | 🔍 | Böyük siyahı | Ən çox datası olan hesab | Donmur, say dəqiqdir |
 | TC-SYH-09 | P1 | 🔍 | Sürətli axtarış | Tez-tez yaz və sil, yavaş şəbəkədə | Nəticə son yazılan sözə aiddir, köhnə cavab onu əvəz etmir |
+| TC-SYH-10 | P0 | 🔍 | Nasazlıq boş nəticə kimi görünmür | Brauzerdə yalnız data sorğusunu blokla (DevTools → Network → Block request URL), səhifəni yenilə | "Yüklənmədi, yenidən cəhd et" yazılır. "Nəticə yoxdur", 0 və ya "yaradın" yazılmır |
 
 ## FYL: Fayl yükləmə
 
@@ -247,6 +248,7 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-NAV-13 | P1 | 🔍 | Xəta kodu | Hər bölmədə olmayan ünvan | 404 qaytarır, ekranda aydın mesaj var |
 | TC-NAV-14 | P1 | 🔍 | İstifadəçi məzmunu | Profil, şərh, ad: açıq görünən mətnlər | Söyüş və şəxsi məlumat üçün qayda var, şikayət etmək olur |
 | TC-NAV-15 | P1 | 🔍 | Qaranlıq və işıqlı rejim | Əsas ekranları hər iki rejimdə aç: tab, sahə, düymə, pəncərə, qrafik | Bütün yazılar oxunur, ağ fonda açıq yazı qalmır |
+| TC-NAV-16 | P1 | 🔍 | Tərcümə, ölkə adı və bayraq | Hər dildə ana səhifəni aç, ölkə siyahısına bax | Söz əvəzinə açar (`nav_title`) və `<b>` görünmür, ad və bayraq ölkəyə uyğundur |
 
 ## MOB: Mobil
 

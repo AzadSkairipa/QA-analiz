@@ -30,6 +30,8 @@ Sonra filtri, axtarışı, dövrü və rolu dəyiş, yenidən tutuşdur.
 - **Vahid:** biri sifarişi, digəri məhsulu sayır.
 - **Kənarda qalanlar:** silinmiş, arxiv, test, gizli qeydlər.
 - **Limit:** say 1 000 və ya 10 000-də kəsilir.
+- **Qalıq son günə yazılır:** günlərin cəmi düzdür, amma son gün şişir. Cəmlə kifayətlənmə, ilk, orta və son günü ayrıca tutuşdur.
+- **Növlər fərqlidir:** bir ekran bütün növləri, digəri yalnız birini sayır. Sayı növ üzrə böl, tək-tək tutuşdur.
 - **Səhifələmə:** ümumi yox, cari səhifə sayılır.
 - **Dublikat:** birləşdirmə sətirləri çoxaldır.
 - **Yuvarlaqlaşdırma:** hissələr əvvəl yuvarlanır, sonra toplanır.
