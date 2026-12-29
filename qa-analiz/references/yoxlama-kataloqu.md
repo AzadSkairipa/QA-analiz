@@ -153,6 +153,7 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-MSJ-10 | P1 | ✋ | Cavab | Məktuba cavab yaz | İtmir və ya cavab olunmadığı yazılır |
 | TC-MSJ-11 | P0 | ✋ | SMS kodu | Fərqli operatorların öz nömrələri, gəlmə vaxtını ölç | Gəlir, gecikəndə istifadəçi nə edəcəyini görür |
 | TC-MSJ-12 | P0 | ✋ | SMS həddi | Yeni kodu ardıcıl istə | Gözləmə və gündəlik hədd var, yad nömrəyə saysız SMS göndərmək olmur |
+| TC-MSJ-13 | P1 | 🔍 | Köhnə xəbərdarlıq | Bir neçə gün əvvəlki bildirişlərə bax | "Yeni" və "bu gün" kimi görünmür, mətndəki "son 6 saatda" tarixlə əvəz olunur, təkrar yoxdur |
 
 ## ROL: Rol, komanda, icazə
 
@@ -245,6 +246,7 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-NAV-12 | P0 | 🔍 | Kontakt ünvanları | Saytdakı hər e-poçt: domen var və poçt qəbul edir (`nslookup -type=MX domen`), telefon və sosial linklər | Hamısı işləyir və bu şirkətə məxsusdur |
 | TC-NAV-13 | P1 | 🔍 | Xəta kodu | Hər bölmədə olmayan ünvan | 404 qaytarır, ekranda aydın mesaj var |
 | TC-NAV-14 | P1 | 🔍 | İstifadəçi məzmunu | Profil, şərh, ad: açıq görünən mətnlər | Söyüş və şəxsi məlumat üçün qayda var, şikayət etmək olur |
+| TC-NAV-15 | P1 | 🔍 | Qaranlıq və işıqlı rejim | Əsas ekranları hər iki rejimdə aç: tab, sahə, düymə, pəncərə, qrafik | Bütün yazılar oxunur, ağ fonda açıq yazı qalmır |
 
 ## MOB: Mobil
 

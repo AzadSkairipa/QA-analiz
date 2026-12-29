@@ -20,7 +20,7 @@ Bu, ilkin baxışdır. Tam audit (əlçatanlıq sertifikatı, yük testi, pentes
 
 - Yalnız klaviatura ilə əsas axın: ardıcıllıq, görünən fokus, tələyə düşməmək.
 - Sahələrin adı, düymələrin mətni, şəkillərin təsviri, səhvin sahəyə bağlanması.
-- Kontrast: adi mətn 4,5:1, böyük mətn 3:1. Məna yalnız rənglə verilmir.
+- Kontrast: adi mətn 4,5:1, böyük mətn 3:1. **Hər iki rejimdə** (işıqlı və qaranlıq) ölç: səhv çox vaxt yalnız birində olur. Məna yalnız rənglə verilmir.
 - 200% böyütmədə məzmun itmir. Toxunma hədəfi ən azı 24 px.
 
 ## Dil

@@ -24,7 +24,7 @@ Sonra filtri, axtarışı, dövrü və rolu dəyiş, yenidən tutuşdur.
 
 ## 3. Tipik səbəblər
 
-- **Dövr:** "Son 7 gün" 7, yoxsa 8 gündür? Bu gün daxildir?
+- **Dövr:** "Son 7 gün" 7, yoxsa 8 gündür? Bu gün daxildir? Son 168 saat, yoxsa təqvim günləri? Kartın linkindəki tarixləri say: kart və açdığı siyahı fərqli dövr işlədə bilər.
 - **Saat qurşağı:** gün serverdə UTC, brauzerdə yerli vaxtla başlayır.
 - **Status:** "aktiv" iki ekranda fərqli mənadadır.
 - **Vahid:** biri sifarişi, digəri məhsulu sayır.
