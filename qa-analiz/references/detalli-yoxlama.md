@@ -61,7 +61,7 @@ Məqsəd cümləsi yaz: "`<sahə>` hissəsini `<rol, data>` ilə araşdırıram 
 
 ## 5. Dinamik elementlər
 
-Pəncərə, menyu, bildiriş və siyahı üçün: düzgün vaxtda açılır və bağlanır; Esc, X və kənara klik işləyir və yazılan mətn xəbərdarlıqsız itmir; başqa elementin altında qalmır; uzun mətn və çox element düzülüşü pozmur; kiçik ekranda hər düyməyə çatmaq olur; hərəkət edən element klik yerini dəyişmir.
+Əvvəl hər düymə və ikona bas, vəd etdiyi nəticəni gör (`ui-ux.md`, bölmə 2). Pəncərə, menyu, bildiriş və siyahı üçün: düzgün vaxtda açılır və bağlanır; Esc, X və kənara klik işləyir və yazılan mətn xəbərdarlıqsız itmir; başqa elementin altında qalmır; uzun mətn və çox element düzülüşü pozmur; kiçik ekranda hər düyməyə çatmaq olur; hərəkət edən element klik yerini dəyişmir.
 
 ## 6. Üç əlavə baxış
 

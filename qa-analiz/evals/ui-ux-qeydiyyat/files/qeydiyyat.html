@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitabxana: qeydiyyat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Arial,sans-serif;color:#1d2433;background:#f5f6f8}
+header{display:flex;gap:16px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid #d9dde5}
+header b{flex:1}main{max-width:520px;margin:24px auto 120px;padding:24px;background:#fff;border-radius:12px}
+label{display:block;margin:16px 0 4px;font-weight:700}
+input{width:100%;height:44px;padding:0 48px 0 12px;border:1px solid #7b8496;border-radius:8px;font:inherit}
+#telefon{margin-left:6px;width:calc(100% - 6px)}
+.sahe{position:relative}.goz{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:18px}
+.btn{height:44px;padding:0 20px;border:0;border-radius:8px;background:#1f5fd0;color:#fff;font:inherit;cursor:pointer}
+.sira{display:flex;gap:6px;margin-top:24px}.qisa{width:96px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.izah{color:#b4bac6;font-size:14px}.kicik{height:36px;border-radius:2px;background:#167a4a}
+.link{color:#1f5fd0;cursor:pointer;text-decoration:underline}
+.kuki{position:fixed;left:0;right:0;bottom:0;padding:16px 24px;background:#1d2433;color:#fff;display:flex;gap:16px;align-items:center}
+.kuki span{flex:1}.bagla{width:16px;height:16px;padding:0;border:0;background:none;color:#fff;line-height:1;cursor:pointer}
+dialog{border:0;border-radius:12px;padding:24px;max-width:400px}
+@media(max-width:500px){.kuki{height:260px}main{margin-bottom:0}}
+</style></head><body>
+<header><b>Kitabxana</b><div class="sahe"><input id="axtar" aria-label="Kitab axtar" placeholder="Kitab axtar" style="width:220px"><button class="goz" id="temizle" aria-label="Axtarışı təmizlə">✕</button></div></header>
+<main>
+<h1>Qeydiyyat</h1>
+<p class="izah">Kitab sifariş etmək üçün hesab yaradın.</p>
+<form id="forma">
+<label for="ad">Ad və soyad</label><input id="ad" autocomplete="name">
+<label for="telefon">Telefon</label><input id="telefon" type="tel">
+<label for="parol">Parol</label><div class="sahe"><input id="parol" type="password"><button type="button" class="goz" id="goz1" aria-label="Parolu göstər">👁</button></div>
+<label for="parol2">Parolun təkrarı</label><input id="parol2" type="password">
+<div class="sira"><button class="btn" type="submit">Yadda saxla</button><button class="btn" type="button" id="sil">Sil</button><button class="btn qisa" type="button" id="sertler">İstifadə şərtləri</button></div>
+</form>
+<h2>Parolu dəyiş</h2>
+<form id="deyis"><label for="yeni">Yeni parol</label><div class="sahe"><input id="yeni" type="password"><button class="goz" id="goz2" aria-label="Parolu göstər">👁</button></div>
+<div class="sira"><button class="btn kicik" type="submit">Yadda saxla</button></div></form>
+<p><span class="link" id="komek">Kömək lazımdır?</span></p>
+<p id="netice" role="status"></p>
+</main>
+<div class="kuki"><span>Sayt kukilərdən istifadə edir.</span><button class="bagla" id="kukiBagla">✕</button></div>
+<dialog id="pencere"><h2>İstifadə şərtləri</h2><p>Kitab 14 gün müddətinə verilir.</p><button class="btn" id="bagla">Bağla</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+$("goz1").onclick=e=>{e.target.textContent=e.target.textContent==="👁"?"🙈":"👁"};
+$("goz2").onclick=()=>{const y=$("yeni");y.type=y.type==="password"?"text":"password"};
+$("deyis").onsubmit=e=>{e.preventDefault();$("yeni").value="";$("netice").textContent="Parol dəyişdirildi"};
+$("forma").onsubmit=e=>{e.preventDefault();$("netice").textContent="Hesab yaradıldı"};
+$("sil").onclick=()=>$("forma").reset();
+$("temizle").onclick=()=>$("axtar").focus();
+$("sertler").onclick=()=>$("pencere").showModal();
+$("pencere").addEventListener("cancel",e=>e.preventDefault());
+$("bagla").onclick=()=>$("pencere").close();
+$("komek").onclick=()=>$("netice").textContent="Dəstək: 08:00–18:00";
+$("kukiBagla").onclick=e=>e.target.parentElement.remove();
+</script></body></html>

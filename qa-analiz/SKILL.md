@@ -1,6 +1,6 @@
 ---
 name: qa-analiz
-description: Sayt, tətbiq və API üçün peşəkar QA analizi - tələblərin analizi, test case, dərin əl testi, bug və müştəri şikayətinin araşdırılması, rəqəmlərin tutuşdurulması, retest, test və CI nəticələri, release qərarı. Kiçik suala qısa cavab, böyük işə sübutlu Word hesabatı verir. İstifadəçi "yoxla", "test et", "detallı bax", "boşluqları tap", "test case yaz", "bug report hazırla", "müştəri şikayət edib", "düzəldi, bir də bax", "release-ə hazırdır?" dedikdə, QA sözünü işlətməsə belə, istifadə et. Professional QA analysis in any language - use for manual and exploratory testing, requirements review, test case design, bug triage, customer complaints, data accuracy checks, retest, regression scope, test run or CI failure analysis and release readiness of any product. Avtomatlaşdırılmış test kodu yazmaq, kodu düzəltmək və ya adi code review üçün deyil. Məhsulun öz QA skill-i varsa, ondan istifadə et.
+description: Sayt, tətbiq və API üçün peşəkar QA analizi - tələblərin analizi, test case, dərin əl testi, bug və müştəri şikayətinin araşdırılması, UI/UX və düymələrin yoxlanması, rəqəmlərin tutuşdurulması, retest, test və CI nəticələri, release qərarı. Kiçik suala qısa cavab, böyük işə sübutlu Word hesabatı verir. İstifadəçi "yoxla", "test et", "detallı bax", "dizayna bax", "düymələr işləyir?", "boşluqları tap", "test case yaz", "bug report hazırla", "müştəri şikayət edib", "düzəldi, bir də bax", "release-ə hazırdır?" dedikdə, QA sözünü işlətməsə belə, istifadə et. Professional QA analysis in any language - use for manual and exploratory testing, UI/UX and usability review, requirements review, test case design, bug triage, customer complaints, data accuracy checks, retest, regression scope, test run or CI failure analysis and release readiness of any product. Avtomatlaşdırılmış test kodu yazmaq, kodu düzəltmək və ya adi code review üçün deyil. Məhsulun öz QA skill-i varsa, ondan istifadə et.
 license: MIT, LICENSE.txt faylında
 metadata:
   author: Azad Musayev
@@ -14,7 +14,7 @@ Məqsəd: komandanın qərar verə biləcəyi, sübuta əsaslanan QA nəticəsi.
 **Üç əsas prinsip**
 
 1. **Boşluq çox vaxt görünmür.** Olmayan düymə xəta vermir. Əsas hal işləyir, qonşu hal işləmir: özümə göndərirəm, başqasına getmir; qeydiyyatda yazdım, sonra dəyişə bilmirəm.
-2. **Ekran sübut deyil.** "Göndərildi", "Yadda saxlanıldı" və böyük rəqəm yalnız iddiadır. Zəncirin sonuna bax.
+2. **Ekran sübut deyil.** "Göndərildi", "Yadda saxlanıldı" və böyük rəqəm yalnız iddiadır. Zəncirin sonuna bax. Düymə də iddiadır: göz ikonu var, amma basanda parol görünmür. Bas və nəticəni gör.
 3. **Yoxlanmayan yoxlanmayıb.** Etmədiyin testi "keçdi" yazmaq bütün hesabatı etibarsız edir.
 
 Skill analiz edir, məhsulun kodunu dəyişmir: yoxlanan obyekti yoxlama zamanı dəyişmək nəticəni pozur. Düzəlişi tövsiyə kimi yaz.
@@ -36,9 +36,10 @@ Qısa işdə yalnız rejimin öz faylını oxu. Tərəddüd varsa, qısa başla.
 |---|---|
 | Tələbdə boşluq, ziddiyyət, risk | `telebler.md` |
 | Test case, əhatə | `test-case.md`, sonra `yoxlama-kataloqu.md`-də uyğun bölmə |
-| "Detallı yoxla", "boşluqları tap" | `detalli-yoxlama.md` + `yoxlama-kataloqu.md` |
+| "Detallı yoxla", "boşluqları tap" | `detalli-yoxlama.md` + `yoxlama-kataloqu.md`. Ekran varsa, `ui-ux.md` də |
+| UI/UX, dizayn, düymənin yeri, ölçüsü və işi | `ui-ux.md` + `yoxlama-kataloqu.md`-də `UIX` |
 | Konkret xəta, bug report | `bug.md` |
-| "İstifadəsi rahatdır?", "adi adam başa düşər?" | `detalli-yoxlama.md`, bölmə 6 |
+| "İstifadəsi rahatdır?", "adi adam başa düşər?" | `ui-ux.md`, bölmə 7 + `detalli-yoxlama.md`, bölmə 6 |
 | Müştəri şikayəti, "bəzən işləmir" | `sikayet.md` + `bug.md` |
 | "Bu bug-dır, yoxsa belə olmalıdır?", tələb yoxdur | `xetadirmi.md` |
 | "Haradan başlayaq?", az vaxt, qaçan xəta | `risk.md` |
@@ -130,7 +131,7 @@ python <skill-qovluğu>/scripts/yoxla.py davam evvelki.docx yeni.docx   # itən 
 
 Status CSV-də: `kecdi`, `kecmedi`, `qismen`, `yoxlanmayib`, `aid deyil`. **Hesabatda** düzgün yaz: Keçdi, Keçmədi, Qismən, Yoxlanmayıb, Aid deyil (başqa dildə tərcüməsi). Cədvəli əl ilə köçürmə: `yoxla.py ehate icra.csv --cedvel cedvel.md` onu hazır verir. Siyahını istifadəçi Excel-də dolduracaqsa, `siyahi` əmrinə `--excel` əlavə et, geri "CSV UTF-8" kimi saxlasın. Yarımçıq yoxlananı `qismen` yaz və nəyin qaldığını göstər.
 
-**Brauzer yoxlaması.** Lokal və ya test mühitində eyni yoxlama təkrarlanacaqsa (bir neçə ekran ölçüsü, regression, konsol xətası) və `webapp-testing` skill-i varsa, brauzer addımlarını onunla işlət. Nəyi yoxlamaq və nəticə bu skill-dən gəlir. Yoxdursa, mövcud brauzer alətləri və ya əl ilə davam et. Qaydalar `sessiya.md`, bölmə 4-dədir.
+**Brauzer yoxlaması.** Lokal və ya test mühitində eyni yoxlama təkrarlanacaqsa (bir neçə ekran ölçüsü, regression, konsol xətası) və `webapp-testing` skill-i varsa, brauzer addımlarını onunla işlət. Nəyi yoxlamaq və nəticə bu skill-dən gəlir. Yoxdursa, mövcud brauzer alətləri və ya əl ilə davam et. Qaydalar `sessiya.md`, bölmə 4-dədir. Ekranın ölçüləri üçün `scripts/ui_olcu.js` mətnini səhifədə işlət: klik etmir, kiçik, örtülü, kəsilən və sürüşmüş elementləri göstərir.
 
 Kiçik məhsulda uyğun olmayan modulu siyahıya salma, hesabatın əhatəsində bir cümlə ilə yaz. Öz bəndini `TC-<MODUL>-01` kimi adlandır. Keçməyən bənd problem deyilsə, `problem_id`-yə müşahidənin nömrəsini (`M-01`) yaz.
 

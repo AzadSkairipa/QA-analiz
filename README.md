@@ -17,6 +17,7 @@ Claude üçün peşəkar QA analiz skill-i. İstənilən sayt, tətbiq və API �
 - Riski qiymətləndirir, az vaxtda haradan başlamağı göstərir
 - Rəqəmləri ekran, hesabat və API arasında tutuşdurur
 - Test və CI nəticələrini oxuyur, release üçün əsaslandırılmış qərar təklif edir
+- UI/UX-ə baxır: hər düymə həqiqətən işləyirmi, yeri, ölçüsü, mətni, ardıcıllığı, istifadəçiyə rahatlığı
 - AI funksiyalarını, API-ni, mobil görünüşü, dili və əlçatanlığı yoxlayır
 
 **Nə etmir:** kodu düzəltmir, avtomatik test kodu yazmır, yük testi və pentest aparmır, "heç bir xəta yoxdur" zəmanəti vermir.
@@ -38,6 +39,8 @@ Adi sözlə yazın və materialı əlavə edin:
 
 > Test mühitindəki qeydiyyat axınını detallı yoxla: \<link\>
 
+> Bu səhifənin UI/UX-inə bax: düymələr işləyir, yeri düzgündür, istifadəçiyə rahatdır?
+
 > Müştəri yazıb ki, hesabatı özünə göndərə bilir, başqasına yox. Səbəbini araşdır
 
 > Bu test nəticələrinə bax, sabah release edə bilərik?
@@ -55,8 +58,9 @@ Skill canlı mühitdə dəyişiklikdən, göndərişdən və silmədən əvvəl 
 | Yer | Nədir |
 |---|---|
 | `qa-analiz/SKILL.md` | Əsas qaydalar və rejimlər |
-| `qa-analiz/references/` | Hər rejimin metodu, 153 bəndlik yoxlama kataloqu |
+| `qa-analiz/references/` | Hər rejimin metodu, 177 bəndlik yoxlama kataloqu |
 | `qa-analiz/scripts/yoxla.py` | İcra siyahısı, əhatə, rəqəm, fayl, link, test case, JUnit yoxlaması və iki hesabatın müqayisəsi (testləri: `tests/`) |
+| `qa-analiz/scripts/ui_olcu.js` | Açıq səhifədə düymə, sahə və mətnlərin ölçülməsi, heç nəyə basmır |
 | `qa-analiz/scripts/md_to_docx.py` | Word hesabatı |
 | `qa-analiz/evals/` | Skill-in öz sınaq nümunələri |
 
@@ -77,7 +81,7 @@ Skill-in müəllifi [Azad Musayevdir](https://github.com/AzadSkairipa). [MIT](LI
 
 A professional QA analysis skill for Claude. It works on any website, app or API and gives a short answer to a small question and an evidence-based Word report for a larger job, in the language you ask in. The instructions are written in Azerbaijani; Claude follows them in any language.
 
-**What it does:** requirements review, test case design, deep exploratory checks along 12 axes ("works for me, but for someone else?", "works now, but months later?"), bug and customer complaint analysis, number reconciliation, API and AI feature checks, risk scoring, retest and regression scope, test run analysis and release recommendations.
+**What it does:** requirements review, test case design, deep exploratory checks along 12 axes ("works for me, but for someone else?", "works now, but months later?"), UI/UX review (does every control really work, placement, size, wording, consistency, ease of use), bug and customer complaint analysis, number reconciliation, API and AI feature checks, risk scoring, retest and regression scope, test run analysis and release recommendations.
 
 **What it does not do:** fix code, write automated tests, run load tests or penetration tests, or promise that no bugs remain.
 

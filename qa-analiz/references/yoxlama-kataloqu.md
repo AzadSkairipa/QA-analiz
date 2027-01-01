@@ -28,6 +28,7 @@
 | `INT` | Xarici sistemlərə qoşulma |
 | `NAV` | Naviqasiya və ekran vəziyyətləri |
 | `MOB` | Mobil |
+| `UIX` | Düymə, yerləşmə, dizayn və rahatlıq |
 | `AXN` | Uçdan-uca axınlar |
 
 Rəqəm, API, AI, sürət, əlçatanlıq və təhlükəsizlik üçün ayrıca fayllar var.
@@ -49,7 +50,9 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-GIR-09 | P0 | ✋ | Çıxış | Çıx, "geri" düyməsini bas, ikinci taba bax | Şəxsi data görünmür |
 | TC-GIR-10 | P1 | ✋ | Sessiyanın bitməsi | Forma doludur, sessiya bitir | Məlumat itmir və ya əvvəlcədən xəbərdarlıq çıxır, girişdən sonra həmin yerə qayıdır |
 | TC-GIR-11 | P1 | ✋ | Ünvanın formatı | Giriş və parol bərpasında `ad`, `ad@`, `ad@domen` | Səhv dərhal sahənin yanında yazılır |
-| TC-GIR-12 | P0 | 🔍 | Parol sahəsi | Yazarkən, səhvdən sonra, səhifənin mətnində | Parol və ipucu açıq görünmür, göz düyməsi varsa, işləyir |
+| TC-GIR-12 | P0 | 🔍 | Parol sahəsi | Yazarkən, səhvdən sonra, səhifənin mətnində | Parol və ipucu açıq görünmür |
+| TC-GIR-13 | P0 | 🔍 | Parolun göz düyməsi | Qeydiyyat, giriş, bərpa və dəyişmədə hər parol sahəsinə `Test1234` yaz, gözə bas, yenə bas | Birinci klikdə `Test1234` oxunur, ikincidə gizlənir. Yalnız ikonun dəyişməsi keçmir. Göz yoxdursa, boşluqdur |
+| TC-GIR-14 | P1 | 🔍 | Göz düyməsinin yan təsiri | Gözə 3 dəfə bas, yazmağa davam et, ikinci sahəyə bax, telefonda və klaviatura ilə təkrarla | Dəyər dəyişmir, forma göndərilmir, digər sahə səhvən açılmır, uzun parol gözün altına girmir |
 
 ## HES: Profil və hesab ayarları
 
@@ -260,6 +263,35 @@ Qeydiyyatı yoxlayanda `HES` bölməsinə də bax: nömrə və e-poçtun sonrada
 | TC-MOB-04 | P1 | ✋ | Kəsilmə | Zəng, digər tətbiq, şəbəkə dəyişməsi | Məlumat qalır |
 | TC-MOB-05 | P1 | ✋ | Tətbiq icazələri | Kamera, bildiriş: rədd et | İzah var, sonradan açmaq olur |
 | TC-MOB-06 | P2 | ✋ | Tətbiqin yenilənməsi | Köhnə versiyadan yeniyə | Giriş və data qalır |
+
+## UIX: Düymə, yerləşmə, dizayn və rahatlıq
+
+Metod, element cədvəli və göz düyməsinin tam siyahısı `ui-ux.md` faylındadır. Ölçü bəndlərini `scripts/ui_olcu.js` ilə başla, nəticəni gözlə təsdiqlə. Bəndləri 360 və 1366 px-də keç.
+
+| ID | Pr. | İcazə | Test | Addım və məlumat | Gözlənilən nəticə |
+|---|---|---|---|---|---|
+| TC-UIX-01 | P0 | 🔍 | Hər element işləyir | Hər düymə, ikon, tab, açar: əvvəl nə vəd etdiyini yaz, sonra bas. Yaradan, göndərən və silən düymə icazə ilə | Vəd olunan nəticə görünür. Yalnız ikonun və ya rəngin dəyişməsi nəticə sayılmır |
+| TC-UIX-02 | P0 | 🔍 | Əks hərəkət | Göstər / gizlət, aç / bağla, seç / ləğv et, 3 dəfə ardıcıl | Əvvəlki vəziyyət tam qayıdır, ikon vəziyyətlə eynidir |
+| TC-UIX-03 | P1 | 🔍 | Olmayan element | Ekranı `ui-ux.md`, bölmə 3-dəki cədvəllə tutuşdur | Parolda göz, axtarışda təmizləmək, pəncərədə bağlamaq, filtrdə sıfırlamaq var |
+| TC-UIX-04 | P1 | 🔍 | Klik sahəsi | İkonun ortasına, kənarına və yazısına bas, telefonda da | Hamısı eyni işi görür |
+| TC-UIX-05 | P0 | 🔍 | Örtülən düymə | Sürüşdür, kuki paneli, çat düyməsi, klaviatura və menyu açıq | Heç bir düymə başqa elementin altında qalmır |
+| TC-UIX-06 | P1 | 🔍 | Əsas düymənin yeri | Ekranı aç, 1366×768 və 360 px | Əsas düymə bir baxışda seçilir, aid olduğu sahənin yanında və axının sonundadır |
+| TC-UIX-07 | P1 | 🔍 | Sağ, sol, orta | Eyni düyməni bütün səhifə və pəncərələrdə tutuşdur | Yeri, sırası və adı hər yerdə eynidir, ortada durursa, səbəbi var |
+| TC-UIX-08 | P0 | 🔍 | Təhlükəli düymə | "Sil", "Ləğv et", "Dayandır" düymələrinin yeri, rəngi, təsdiqi. TƏSDİQLƏMƏ | Əsas düymədən ayrıdır, fərqlənir, təsdiq və ya geri qaytarmaq var |
+| TC-UIX-09 | P1 | 🔍 | Ölçü və məsafə | `ui_olcu.js`: `kicik_24px`, `cox_yaxin`, `ust_uste_dusen` | Hədəf ən azı 24 px, qonşu düymə səhvən basılmır |
+| TC-UIX-10 | P1 | 🔍 | Düzülüş | `ui_olcu.js`: `sahe_xetti_pozulub`, `eyni_setirde_ferqli` | Sahə, yazı və düymələr bir xəttə oturur, hündürlükləri eynidir |
+| TC-UIX-11 | P1 | 🔍 | Mətn düyməyə sığır | Ən uzun dil, ən uzun real dəyər, 200% böyütmə | Mətn kəsilmir, düymədən çıxmır, mənası itmir |
+| TC-UIX-12 | P1 | 🔍 | Ad və iş uyğundur | Hər düymənin adını nəticəsi ilə tutuşdur | Düymə etdiyi işi deyir, "OK" və "Bəli" əvəzinə feil yazılır |
+| TC-UIX-13 | P1 | 🔍 | İkonun mənası | Yazısı olmayan hər ikon | Mənası aydındır və ya izahı var, eyni ikon iki iş görmür |
+| TC-UIX-14 | P1 | 🔍 | Düymənin vəziyyətləri | Üstünə gəl, bas, Tab ilə keç, passiv və yüklənən hal | Hər vəziyyət fərqlənir, passivin səbəbi yazılır, fokus görünür |
+| TC-UIX-15 | P1 | 🔍 | Kliklənən görünüş | Link, kart, başlıq, adi mətn | Kliklənən kliklənən kimi görünür, kliklənməyən yox. Klaviatura ilə də çatılır |
+| TC-UIX-16 | P1 | 🔍 | Mesajın yeri | Səhv dəyər yaz, sonra düzəlt | Mesaj sahənin yanındadır, səbəbi deyir, düzələndə itir |
+| TC-UIX-17 | P2 | 🔍 | Ardıcıl üslub | Eyni işi görən düymələr, başlıqlar, kartlar (`eyni_ad_ferqli_uslub`) | Rəng, ölçü, künc və şrift eynidir |
+| TC-UIX-18 | P1 | 🔍 | 5 saniyə baxışı | Ekranı aç, 5 saniyəyə bağla | Bura haradır, nə etmək olar və əsas düymə hansıdır, aydındır |
+| TC-UIX-19 | P0 | ✋ | Əsas işin yolu | Ən vacib işi başdan-sona gör: klik, ekran, sahə və geri qayıtmanı say | Kömək olmadan alınır, çıxarıla bilən addım yoxdur |
+| TC-UIX-20 | P2 | 🔍 | Blokun faydası | Hər blok üçün: hansı suala cavab verir, kimə lazımdır | Cavabı olmayan blok təklif kimi yazılır |
+| TC-UIX-21 | P1 | 🔍 | Pəncərə | X, Esc, kənara klik, kiçik ekran | Bağlanır, yazılan mətn xəbərdarlıqsız itmir, düymələr görünür |
+| TC-UIX-22 | P2 | 🔍 | Sıçrayış | Səhifəni yavaş şəbəkədə aç | Yükləndikcə düymə yerini dəyişmir |
 
 ## AXN: Uçdan-uca axınlar
 

@@ -24,5 +24,7 @@ Bu skill öz təcrübəmizə, peşəkar QA metodlarına və açıq repolara əsa
 - Elisabeth Hendrickson, James Lyndsay, Dale Emery: test ideyaları siyahısı
 - James Whittaker: kəşfiyyat turları
 - Karen N. Johnson: regression seçimi (RCRCRC)
+- Jakob Nielsen: istifadə rahatlığının 10 prinsipi
+- W3C WCAG 2.2: hədəfin ölçüsü, kontrast, klaviatura ilə giriş
 - Júlio de Lima: interfeys elementlərinin davranışı (ALTER FACE)
 - ISTQB CTFL: ekvivalentlik, sərhəd dəyərləri, qərar cədvəli, vəziyyət keçidləri
